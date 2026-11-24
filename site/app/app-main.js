@@ -185,7 +185,11 @@
 
   // Bootstrap. ?demo=1 opens the demo plan. Otherwise the home prompt.
   var params = new URLSearchParams(window.location.search);
-  TA.init({ demo: params.get('demo') === '1' });
+  var dm = params.get('demo');
+  TA.init({ demo: dm === '1', competition: dm === 'competition' });
   document.getElementById('top').outerHTML = window.TC.topbar({ home: '/' });
+  if (dm === 'competition' && TA.openCompetition) {
+    TA.openCompetition();
+  }
   TA.render();
 })();
