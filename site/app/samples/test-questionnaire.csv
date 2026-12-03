@@ -1,0 +1,11 @@
+section,id,text,text_ar,type,options,options_ar,scale_id,locked
+About you,age,What is your age?,,single,18-20|20-25|26-30,,,
+About you,income,What is your monthly family income?,,single,Under 10000 QAR|10000-20000 QAR|25000-40000 QAR,,,
+Study habits,study,How many hours do you spend studying?,,numeric,,,,
+Study habits,ai_use,How often do you use AI tools?,,single,Never|Rarely|Sometimes|Often|Always,,,
+Study habits,ai_speed,How satisfied are you with the speed and accuracy of AI tools?,,single,Very dissatisfied|Dissatisfied|Satisfied|Very satisfied|Extremely satisfied,,,
+Attitudes,att1,Don't you agree that AI tools make learning easier?,,likert5,Strongly disagree|Disagree|Neutral|Agree|Strongly agree,,att,
+Attitudes,att2,AI tools are not unhelpful for my studies.,,likert5,Strongly disagree|Disagree|Neutral|Agree|Strongly agree,,att,
+Attitudes,att3,My lecturers always explain the AI rules clearly.,,likert5,Strongly disagree|Disagree|Neutral|Agree|Strongly agree,,att,
+Attitudes,att4,I feel confident using AI tools.,,likert5,Strongly disagree|Disagree|Neutral|Agree|Strongly agree,,att,
+Integrity,cheat,Have you ever submitted AI-generated work as your own?,,yesno,Yes|No,,,

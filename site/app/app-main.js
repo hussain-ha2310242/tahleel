@@ -9,6 +9,8 @@
 
   document.addEventListener('click', function (e) {
     var t = e.target;
+    var openMenu = document.querySelector('details.menu[open]');
+    if (openMenu && !openMenu.contains(t)) openMenu.removeAttribute('open');
     if (t.getAttribute && t.getAttribute('data-scrim') === '1') { TA.closeModal(); TA.render(); return; }
     var el = t.closest ? t.closest('[data-act]') : null;
     if (!el || el.disabled) return;
@@ -16,9 +18,45 @@
     var d = el.dataset;
     switch (a) {
       case 'new': TA.newSession(); break;
+      case 'door': TA.setHome(d.v); TA.render(); { var ob = document.getElementById('cin-t'); if (ob) ob.focus(); } return;
+      case 'c-edit': TA.chatEdit(d.k); break;
+      case 'a-open': TA.openAnalyse(); break;
+      case 'example': {
+        var box = document.getElementById('obj');
+        if (box) { box.value = d.v; TA.autosize(box); box.focus(); var gb = document.querySelector('.composer .go'); if (gb) gb.classList.add('ready'); }
+        return;
+      }
       case 'recent': TA.toggleRecent(); break;
       case 'open': TA.select(d.id); break;
       case 'form': TA.openModal('form'); break;
+      case 'ask': TA.planChat(d.v); break;
+      case 'pexport': {
+        var PS = TA.state(), X = window.TX; if (!PS || !X) return;
+        var base = X.slug(PS.name);
+        if (d.v === 'xlsform') TA.saveFile(base + '.xlsx', new Blob([X.xlsform(PS)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+        else if (d.v === 'csv') TA.saveFile(base + '-questions.csv', X.csv(PS), 'text/csv');
+        else if (d.v === 'gs') TA.saveFile(base + '-google-form.gs', X.gform(PS), 'text/plain');
+        else if (d.v === 'doc' || d.v === 'plan') {
+          var html = d.v === 'doc' ? X.doc(PS, PS.lang) : X.planDoc(PS, { size: TA.sizeResult ? TA.sizeResult(PS) : null, analysis: window.TPC ? window.TPC.analysisPlan(PS) : null, ethics: TA.V.ethicsNotes(PS) });
+          var url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+          var w = window.open(url, '_blank');
+          if (!w) TA.saveFile(base + (d.v === 'doc' ? '-questionnaire.html' : '-study-plan.html'), html, 'text/html');
+          setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+        }
+        else if (d.v === 'gform') { TA.ui.copied = false; TA.openModal('gform'); }
+        if (d.v !== 'gform') TA.historyPush('event', 'Exported the questionnaire (' + d.v + ')');
+        var open = document.querySelector('details.menu[open]'); if (open) open.removeAttribute('open');
+        if (d.v !== 'gform') return;
+        break;
+      }
+      case 'gcopy': {
+        var GS = TA.state(); if (!GS || !window.TX) return;
+        var txt = window.TX.gform(GS);
+        var ok = function () { TA.ui.copied = true; TA.render(); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, function () { TA.saveFile(window.TX.slug(GS.name) + '-google-form.gs', txt); });
+        else TA.saveFile(window.TX.slug(GS.name) + '-google-form.gs', txt);
+        return;
+      }
       case 'closemodal': TA.closeModal(); break;
       case 'lang': TA.setLang(d.v); break;
       case 'jump': {
@@ -53,6 +91,7 @@
       case 'optdel': TA.removeOption(d.cid, d.qid, Number(d.i)); break;
       case 'unreword': TA.unreword(d.cid, d.qid); break;
       default:
+        if (TA.reviewClick && TA.reviewClick(a, d, el)) break;
         if (TA.workClick && TA.workClick(a, d)) break;
         return;
     }
@@ -62,6 +101,14 @@
   document.addEventListener('submit', function (e) {
     var f = e.target;
     e.preventDefault();
+    if (f.id === 'cin') {
+      var box = document.getElementById('cin-t');
+      var val = box.value;
+      TA.chatSend(val);
+      TA.render();
+      var nb = document.getElementById('cin-t'); if (nb) nb.focus();
+      return;
+    }
     if (f.id === 'home-form') {
       var v = document.getElementById('obj').value;
       TA.start(v);
@@ -90,6 +137,11 @@
 
   document.addEventListener('keydown', function (e) {
     var t = e.target;
+    if (t.id === 'cin-t' && e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      if (t.value.trim()) document.getElementById('cin').requestSubmit();
+      return;
+    }
     if (t.id === 'obj' && e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       if (t.value.trim()) document.getElementById('home-form').requestSubmit();
@@ -101,7 +153,14 @@
   // Typing: update state only, no re-render, so focus stays.
   document.addEventListener('input', function (e) {
     var t = e.target, d = t.dataset;
+    if (d.role && d.role.indexOf('q-') === 0) { if (TA.reviewInput && TA.reviewInput('input', t)) TA.render(); return; }
     if (d.role && d.role.indexOf('w-') === 0) { if (t.classList.contains('story')) TA.autosize(t); if (TA.workInput('input', t)) TA.render(); return; }
+    if (t.id === 'cin-t') {
+      TA.autosize(t);
+      var cg = document.querySelector('.cin .go');
+      if (cg) cg.classList.toggle('ready', !!t.value.trim());
+      return;
+    }
     if (t.id === 'obj') {
       TA.autosize(t);
       var go = document.querySelector('.composer .go');
@@ -129,6 +188,7 @@
   document.addEventListener('change', function (e) {
     var t = e.target, d = t.dataset;
     if (!d.role) return;
+    if (d.role.indexOf('q-') === 0) { if (TA.reviewInput && TA.reviewInput('change', t)) TA.render(); return; }
     if (d.role.indexOf('w-') === 0) { if (TA.workInput('change', t)) TA.render(); return; }
     switch (d.role) {
       case 'field':
@@ -168,7 +228,7 @@
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var ex = 0, pos = 0, dir = 1, hold = 0;
     function tick() {
-      var el = document.getElementById('obj');
+      var el = document.querySelector('.convo.home #cin-t');
       if (!el) return setTimeout(tick, 400);
       if (reduce) { el.placeholder = EXAMPLES[0]; return setTimeout(tick, 1000); }
       if (el.value) return setTimeout(tick, 300);
@@ -183,13 +243,15 @@
     tick();
   })();
 
-  // Bootstrap. ?demo=1 opens the demo plan. Otherwise the home prompt.
+  // Bootstrap. ?start=plan|improve|analyse opens one of the three jobs (links from the landing page).
+  // ?review=1 and ?review=sample are handled by q-review-ui.js. ?demo=1 is a developer route.
   var params = new URLSearchParams(window.location.search);
-  var dm = params.get('demo');
-  TA.init({ demo: dm === '1', competition: dm === 'competition' });
-  document.getElementById('top').outerHTML = window.TC.topbar({ home: '/' });
-  if (dm === 'competition' && TA.openCompetition) {
-    TA.openCompetition();
-  }
+  TA.init({ demo: params.get('demo') === '1' });
+  document.getElementById('top').outerHTML = window.TC.topbar({ home: '/', profile: false });
+  var go = params.get('start');
+  if (go === 'plan') TA.setHome('plan');
+  else if (go === 'improve') TA.reviewClick('q-open', {});
+  else if (go === 'analyse') TA.openAnalyse();
   TA.render();
+  var cb = document.getElementById('cin-t'); if (cb) cb.focus();
 })();

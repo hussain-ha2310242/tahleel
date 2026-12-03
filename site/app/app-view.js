@@ -5,14 +5,14 @@
   var PROMPTS = {
     population: 'Set the fields, or describe a different population below.',
     design: 'Choose the study type and sampling method. Each part has its own options.',
-    constructs: 'Confirm the constructs. Questions are generated after you confirm.',
+    constructs: 'Each topic is one thing you want to measure, such as trust or satisfaction (researchers call these constructs). Questions are written after you confirm.',
     questions: 'Review each question. Response types and time update as you edit.',
-    flags: 'Items to review before you open the plan.'
+    flags: 'Things to check before you finish. Fix them in the plan, or ask about one below.'
   };
   var PH = {
     population: 'Describe a different population, or change one field',
     design: 'For example: cluster sample by course section',
-    constructs: 'Add a construct on trust, or remove one',
+    constructs: 'For example: add a topic on sleep, or remove one',
     questions: 'Make the questions shorter, or change a response type',
     flags: 'Ask about a flag, or regenerate the flags'
   };
@@ -29,22 +29,49 @@
   function shorten(s, n) { s = String(s || ''); return s.length > n ? s.slice(0, n).trim() + '…' : s; }
   function flagsAll(S) { return S.aiFlags.concat(TC.localFlags(S)); }
 
-  var SOON = [['hash', 'Sample size'], ['shuffle', 'Random draw'], ['upload', 'Data upload'], ['pulse', 'Monitor responses'], ['bars', 'Analyse results'], ['target', 'Reliability'], ['file', 'Report export'], ['shield', 'Ethics pack'], ['download', 'PDF export']];
+  // Three jobs. Plan opens the objective prompt; Improve and Analyse open their own workspaces.
+  var DOORS = [
+    ['door', 'plan', 'pencil', 'Plan a new survey', 'Start from your research idea. Tahleel drafts who to ask, how many and the questions; you export the form.'],
+    ['q-open', 'improve', 'file', 'Improve a questionnaire', 'Upload a Word file, an XLSForm or a CSV, or paste the questions. See the problems and approve fixes.'],
+    ['a-open', 'analyse', 'bars', 'Analyse survey results', 'Upload responses as a CSV. Check data quality, run the right tests and draft the report.']
+  ];
+  var EXAMPLES = [
+    'Social media use and GPA among undergraduate students in Qatar',
+    'Patient satisfaction with primary health care centres in Doha',
+    'How university students use AI tools for their projects'
+  ];
+  function kindTag(s) {
+    if (s.kind === 'review') return 'Questionnaire';
+    if (s.kind === 'analyse') return 'Analysis';
+    return s.view === 'plan' ? 'Plan' : 'Draft';
+  }
 
-  // Coming features drift past slowly; the second copy makes the loop seamless and is hidden from screen readers.
-  function soonChips(copy) {
-    return SOON.map(function (x) {
-      return '<span class="soonchip" aria-disabled="true"' + (copy ? ' aria-hidden="true"' : '') + ' title="Coming soon">' + ic(x[0]) + '<span>' + esc(x[1]) + '</span><i>Soon</i></span>';
-    }).join('');
+  function homeRecent() {
+    var list = TA.sessions().slice(0, 6);
+    if (!list.length) return '';
+    return '<div class="hrecent"><div class="rlabel">Recent</div>' + list.map(function (s) {
+      return '<button type="button" class="hitem" data-act="open" data-id="' + s.id + '" title="' + esc(s.objective) + '"><span class="rt">' + esc(shorten(s.name, 60)) + '</span><span class="rtag">' + kindTag(s) + '</span></button>';
+    }).join('') + '</div>';
   }
 
   function homeView() {
-    return '<div class="home rise">' +
-      '<h1 class="home-title">What is your research objective?</h1>' +
-      '<form class="composer" id="home-form">' +
-      '<textarea id="obj" rows="1" aria-label="Research objective"></textarea>' +
-      '<button type="submit" class="go" aria-label="Start" title="Start">' + ic('arrowUp') + '</button></form>' +
-      '<div class="soon-row" aria-label="Coming soon"><div class="soon-track">' + soonChips(false) + soonChips(true) + '</div></div></div>';
+    if (TA.ui.home === 'plan') {
+      return '<div class="home rise">' +
+        '<h1 class="home-title">What do you want to find out?</h1>' +
+        '<form class="composer" id="home-form">' +
+        '<textarea id="obj" rows="1" aria-label="Research objective"></textarea>' +
+        '<button type="submit" class="go" aria-label="Start" title="Start">' + ic('arrowUp') + '</button></form>' +
+        '<p class="hint">One sentence is enough: who you want to study and what about them. You can change everything later.</p>' +
+        '<div class="examples"><span class="mute">Examples</span>' + EXAMPLES.map(function (x) {
+          return '<button type="button" class="exchip" data-act="example" data-v="' + esc(x) + '">' + esc(x) + '</button>';
+        }).join('') + '</div></div>';
+    }
+    return '<div class="home wide rise">' +
+      '<h1 class="home-title">What are you working on?</h1>' +
+      '<div class="doors">' + DOORS.map(function (d) {
+        return '<button type="button" class="door" data-act="' + d[0] + '" data-v="' + d[1] + '"><span class="di">' + ic(d[2]) + '</span>' +
+          '<b>' + esc(d[3]) + '</b><span class="dd">' + esc(d[4]) + '</span><span class="dgo">' + ic('arrowR') + '</span></button>';
+      }).join('') + '</div>' + homeRecent() + '</div>';
   }
 
   function progressBar(S) {
@@ -60,11 +87,12 @@
   }
 
   function summary(S, k) {
-    if (k === 'population') return dv(getF(S, 'population', 'who').value) + ' · ' + dv(getF(S, 'population', 'size').value) + ' responses';
+    if (k === 'population') { var w = getF(S, 'population', 'who').value, lv = getF(S, 'population', 'level').value; return [w, lv].filter(function (x) { return x !== '' && x != null; }).map(dv).join(' · '); }
     if (k === 'design') return dv(getF(S, 'design', 'studyType').value) + ' · ' + dv(getF(S, 'design', 'method').value);
-    if (k === 'constructs') return S.constructs.length + ' constructs';
+    if (k === 'constructs') return S.constructs.length + (S.constructs.length === 1 ? ' topic' : ' topics');
     if (k === 'questions') return TC.countQuestions(S.constructs) + ' questions · ' + TC.fmtTime(TC.totalSeconds(S.constructs));
-    return flagsAll(S).length + ' items';
+    var nf = flagsAll(S).length;
+    return nf + (nf === 1 ? ' thing to check' : ' things to check');
   }
 
   // Short option lists show as pills (one click). Long lists stay a dropdown.
@@ -133,11 +161,11 @@
   function constructsEditor(S) {
     return '<div class="clist">' + S.constructs.map(function (c, i) {
       return '<div class="crow"><span class="qn">' + (i + 1) + '</span><div class="cb">' +
-        '<input class="cname" data-role="cname" data-cid="' + c.id + '" value="' + esc(c.name) + '" aria-label="Construct name">' +
-        '<input class="cdesc" data-role="cdesc" data-cid="' + c.id + '" value="' + esc(c.description) + '" placeholder="One-line description" aria-label="Description"></div>' +
+        '<input class="cname" data-role="cname" data-cid="' + c.id + '" value="' + esc(c.name) + '" aria-label="Topic name">' +
+        '<input class="cdesc" data-role="cdesc" data-cid="' + c.id + '" value="' + esc(c.description) + '" placeholder="What exactly you want to know about it" aria-label="Description"></div>' +
         countStepper(c) +
         '<button type="button" class="icon-btn sm qdel" data-act="cdel" data-cid="' + c.id + '" aria-label="Remove ' + esc(c.name) + '" title="Remove">' + ic('trash') + '</button></div>';
-    }).join('') + '</div><button type="button" class="text-btn" data-act="cadd">' + ic('plus') + ' Construct</button>';
+    }).join('') + '</div><button type="button" class="text-btn" data-act="cadd">' + ic('plus') + ' Topic</button>';
   }
 
   // One block per construct: name, description, numbered questions. Used in the questions stage and the plan.
@@ -145,14 +173,14 @@
     var n = 0;
     return S.constructs.map(function (c) {
       return '<div class="cblock"><div class="chead">' +
-        '<input class="cname" data-role="cname" data-cid="' + c.id + '" value="' + esc(c.name) + '" aria-label="Construct name">' +
+        '<input class="cname" data-role="cname" data-cid="' + c.id + '" value="' + esc(c.name) + '" aria-label="Topic name">' +
         (c.busy ? DOTS : '') + '<span class="grow"></span>' + countStepper(c) +
         '<button type="button" class="icon-btn sm" data-act="regenc" data-cid="' + c.id + '" title="Regenerate questions" aria-label="Regenerate questions for ' + esc(c.name) + '">' + ic('refresh') + '</button>' +
-        (removable ? '<button type="button" class="icon-btn sm" data-act="cdel" data-cid="' + c.id + '" title="Remove construct" aria-label="Remove ' + esc(c.name) + '">' + ic('trash') + '</button>' : '') + '</div>' +
-        '<input class="cdesc" data-role="cdesc" data-cid="' + c.id + '" value="' + esc(c.description) + '" placeholder="One-line description" aria-label="Description">' +
+        (removable ? '<button type="button" class="icon-btn sm" data-act="cdel" data-cid="' + c.id + '" title="Remove topic" aria-label="Remove ' + esc(c.name) + '">' + ic('trash') + '</button>' : '') + '</div>' +
+        '<input class="cdesc" data-role="cdesc" data-cid="' + c.id + '" value="' + esc(c.description) + '" placeholder="What exactly you want to know about it" aria-label="Description">' +
         '<div class="qlist">' + c.questions.map(function (q) { n++; return questionRow(c, q, n); }).join('') + '</div>' +
         '<button type="button" class="text-btn" data-act="qadd" data-cid="' + c.id + '">' + ic('plus') + ' Question</button></div>';
-    }).join('') + (removable ? '<button type="button" class="text-btn" data-act="cadd">' + ic('plus') + ' Construct</button>' : '');
+    }).join('') + (removable ? '<button type="button" class="text-btn" data-act="cadd">' + ic('plus') + ' Topic</button>' : '');
   }
 
   function flagsView(S) {
@@ -202,7 +230,9 @@
     var body = busy
       ? '<div class="skel"><i></i><i></i><i class="s"></i></div><p class="busytxt">Working on the next step ' + DOTS + '</p>'
       : stageBody(S, k);
-    var note = !busy && S.notes[k] ? '<p class="note">' + esc(S.notes[k]) + '</p>' : '';
+    var warn = !busy && S.warn && S.warn[k] && S.notes[k];
+    var note = !busy && S.notes[k] && !warn ? '<p class="note">' + esc(S.notes[k]) + '</p>' : '';
+    var top = warn ? '<p class="note warn">' + ic('flag') + '<span>' + esc(S.notes[k]) + '</span></p>' : '';
     var subs = (k === 'population' || k === 'design') ? (S.subSteps[k] || []) : [];
     var nav = '';
     if (!busy && subs.length > 1) {
@@ -214,7 +244,7 @@
     }
     var conf = busy ? DOTS : '<button type="button" class="icon-btn solid" data-act="confirm" data-k="' + k + '" aria-label="' + (editing ? 'Save' : 'Confirm and continue') + '" title="' + (editing ? 'Save' : (k === 'flags' ? 'Confirm and open the plan' : 'Confirm and continue')) + '">' + ic('check') + '</button>';
     return '<section class="stage rise" id="st-' + k + '"><div class="shead"><span class="num">' + n + '</span><h2>' + esc(title) + '</h2><span class="grow"></span>' + nav + conf + '</div>' +
-      '<p class="lead">' + esc(PROMPTS[k]) + '</p>' + body + note + (busy ? '' : promptBar(S, k)) + '</section>';
+      '<p class="lead">' + esc(PROMPTS[k]) + '</p>' + top + body + note + (busy ? '' : promptBar(S, k)) + '</section>';
   }
 
   function flowView(S) {
@@ -224,35 +254,71 @@
       '<p class="foot">Confirm each step to continue. Edit any step later.</p></div>';
   }
 
+  // Export: the four ways a plan leaves Tahleel. A <details> menu, closed by any click outside it (app-main.js).
+  function exportMenu() {
+    var row = function (v, icon, title, sub) { return '<button type="button" class="mitem" data-act="pexport" data-v="' + v + '">' + ic(icon) + '<span><b>' + title + '</b><em>' + sub + '</em></span></button>'; };
+    return '<details class="menu"><summary class="btn-dark">' + ic('download') + ' Export</summary><div class="mpop" role="menu">' +
+      row('xlsform', 'grid', 'Kobo or ODK form', 'XLSForm (.xlsx), ready to upload') +
+      row('gform', 'file', 'Google Form', 'A script that builds the form in your Google account') +
+      row('doc', 'eye', 'Questionnaire (print or PDF)', 'A clean paper version for respondents') +
+      row('plan', 'file', 'Study plan (print or PDF)', 'Objectives, sample size, analysis plan and the questionnaire') +
+      row('csv', 'list', 'Questions as CSV', 'For a spreadsheet, or to check the wording again') +
+      '</div></details>';
+  }
+
   function planView(S) {
-    var head = '<header class="phead"><div class="phl"><div class="crumb">Survey plan</div>' +
-      '<input class="ptitle" data-role="pname" value="' + esc(S.name) + '" aria-label="Plan name"></div>' +
+    var analyse = S.kind === 'analyse';
+    var head = '<header class="phead"><div class="phl"><div class="crumb">' + (analyse ? 'Survey results' : 'Survey plan') + '</div>' +
+      '<input class="ptitle" data-role="pname" value="' + esc(S.name) + '" aria-label="' + (analyse ? 'Name' : 'Plan name') + '"></div>' +
       TA.workTabs(S) +
-      '<div class="phr">' +
-      '<button type="button" class="btn-ghost" data-act="form">' + ic('eye') + ' Form preview</button>' +
-      '<span class="pdfwrap"><button type="button" class="icon-btn" disabled title="PDF export is in the next release" aria-label="Download PDF, next release">' + ic('download') + '</button><span class="soon">Next</span></span>' +
+      '<div class="phr">' + (analyse ? '' :
+      '<button type="button" class="btn-ghost" data-act="form">' + ic('eye') + ' Form preview</button>' + exportMenu()) +
       '</div></header>';
     if (S.tab && S.tab !== 'plan') return head + TA.workView(S);
     var secs = [
       ['Objective', '<input class="ctl big" data-role="pobj" value="' + esc(S.objective) + '" aria-label="Objective">'],
-      ['Target population', '<div class="fstack">' + (S.fields.population || []).map(fieldHTML).join('') + '</div>'],
+      ['Who you will survey', '<div class="fstack">' + (S.fields.population || []).map(fieldHTML).join('') + '</div>'],
       ['Design and sampling', '<div class="fstack">' + (S.fields.design || []).map(fieldHTML).join('') + '</div>'],
-      ['Constructs and questions', constructBlocks(S, true)],
-      ['Flags', flagsView(S)],
+      ['Topics and questions', constructBlocks(S, true)],
+      ['Checks', flagsView(S)],
       ['Consent and demographics', consentSection(S)],
-      ['Ethics', '<p class="val">Standard review route, to confirm with the committee. No minors or health data in this design.</p>']
+      ['Ethics', ethicsSection(S)]
     ];
     var doc = secs.map(function (s, i) {
       return '<section class="psec"><div class="pshead"><span class="sn">' + (i + 1) + '</span><h3>' + esc(s[0]) + '</h3></div>' + s[1] + '</section>';
     }).join('');
     var msgs = S.chat.map(function (m) { return '<div class="bub ' + (m.role === 'u' ? 'me' : 'bot') + '">' + esc(m.text) + '</div>'; }).join('') +
       (S.busy === 'plan' ? '<div class="bub bot">' + DOTS + '</div>' : '');
+    if (!S.chat.length && S.busy !== 'plan') msgs = '<div class="chempty"><p>Ask for a change in plain words, or ask why something is in the plan. You can also edit any text on the left directly.</p>' +
+      ['Make the questions shorter', 'Add a question about sleep', 'Why this sampling method?'].map(function (x) { return '<button type="button" class="exchip" data-act="ask" data-v="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>';
     var chat = '<aside class="chat"><div class="chhead">Edit with Tahleel</div><div class="chmsgs" id="chm">' + msgs + '</div>' +
       '<form class="chform" id="plan-form"><input name="t" placeholder="Ask for a change, or a question" autocomplete="off" aria-label="Ask for a change">' +
       '<button type="button" class="icon-btn" data-act="regen" data-k="questions" title="Regenerate questions" aria-label="Regenerate questions">' + ic('refresh') + '</button>' +
       (S.undo.length ? '<button type="button" class="icon-btn" data-act="undo" title="Undo last AI change" aria-label="Undo">' + ic('undo') + '</button>' : '') +
       '<button type="submit" class="icon-btn solid" aria-label="Send" title="Send">' + ic('arrowUp') + '</button></form></aside>';
     return head + '<div class="pgrid"><article class="doc">' + doc + '</article>' + chat + '</div>';
+  }
+
+  // What the ethics committee will ask about, from the plan itself. Tahleel never says a study is approved.
+  function ethicsNotes(S) {
+    var age = (S.fields.population || []).filter(function (f) { return f.id === 'age'; })[0];
+    var text = [S.objective].concat(S.constructs.map(function (c) { return c.name + ' ' + c.description + ' ' + c.questions.map(function (q) { return q.text; }).join(' '); })).join(' ');
+    var notes = ['Studies with people need approval, or a written exemption, from an ethics committee (IRB) before you collect data. Tahleel cannot give that approval.'];
+    if (age && Array.isArray(age.value) && age.value[0] < 18) notes.push('Some participants may be under 18. The committee will expect parental consent and the young person\'s own agreement.');
+    if (/\b(health|patient|clinic|hospital|diabet|depress|anxiety|mental|disease|illness|medication|pregnan|smok|weight|bmi)\w*/i.test(text)) notes.push('The questions touch on health. Treat the answers as sensitive data: say who can see them, where they are stored and when they are deleted.');
+    if (!S.consent.on) notes.push('There is no consent statement yet. Turn it on so respondents agree before they start.');
+    if (S.demo.on && S.demo.items.indexOf('nationality') > -1) notes.push('Nationality in a small group can identify people. Report it only for groups of five or more.');
+    return notes;
+  }
+  function ethicsSection(S) {
+    var age = (S.fields.population || []).filter(function (f) { return f.id === 'age'; })[0];
+    var text = [S.objective].concat(S.constructs.map(function (c) { return c.name + ' ' + c.description + ' ' + c.questions.map(function (q) { return q.text; }).join(' '); })).join(' ');
+    var notes = ['Studies with people need approval, or a written exemption, from an ethics committee (IRB) before you collect data. Tahleel cannot give that approval.'];
+    if (age && Array.isArray(age.value) && age.value[0] < 18) notes.push('Some participants may be under 18. The committee will expect parental consent and the young person\'s own agreement.');
+    if (/\b(health|patient|clinic|hospital|diabet|depress|anxiety|mental|disease|illness|medication|pregnan|smok|weight|bmi)\w*/i.test(text)) notes.push('The questions touch on health. Treat the answers as sensitive data: say who can see them, where they are stored and when they are deleted.');
+    if (!S.consent.on) notes.push('There is no consent statement yet. Turn it on above so respondents agree before they start.');
+    if (S.demo.on && S.demo.items.indexOf('nationality') > -1) notes.push('Nationality in a small group can identify people. Report it only for groups of five or more.');
+    return '<ul class="ethics">' + notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>';
   }
 
   // Optional consent statement and demographic items. Local edits only.
@@ -267,8 +333,8 @@
       (c.on ? '<label class="txlab">English</label><textarea class="ctl tx" rows="3" data-role="consent" data-lang="en" aria-label="Consent text in English">' + esc(c.text) + '</textarea>' +
         '<label class="txlab">Arabic</label><textarea class="ctl tx" rows="3" dir="rtl" lang="ar" data-role="consent" data-lang="ar" aria-label="Consent text in Arabic">' + esc(c.textAr) + '</textarea>' : '') +
       '</div></div>' +
-      '<div class="frow"><div class="flab">Demographics</div><div class="fctl"><div class="optrow2">' + sw(d.on, 'demo', 'Demographic questions') +
-      '<span class="mute small">' + (d.on ? d.items.length + ' items, asked at the end.' : 'Off') + '</span></div>' +
+      '<div class="frow"><div class="flab">Background questions</div><div class="fctl"><div class="optrow2">' + sw(d.on, 'demo', 'Demographic questions') +
+      '<span class="mute small">' + (d.on ? d.items.length + ' items, asked right after consent, before the main questions.' : 'Off') + '</span></div>' +
       (d.on ? '<div class="chips dchips">' + TC.DEMOGRAPHICS.map(function (x) {
         var on = d.items.indexOf(x.id) > -1;
         return '<button type="button" class="chip' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-act="demoitem" data-v="' + x.id + '">' + esc(x.label) + (x.country ? ' <em>all countries</em>' : '') + '</button>';
@@ -331,19 +397,40 @@
     if (want && S.busy === 'translate') status = '<div class="fstatus">Translating the form into Arabic ' + DOTS + '</div>';
     else if (want && !ready) status = '<div class="fstatus">' + esc(S.formArError || 'The Arabic version is out of date.') + ' <button type="button" class="link" data-act="lang" data-v="ar">Translate again</button></div>';
     var sec = TC.totalSeconds(S.constructs) + TC.extraSeconds(S);
-    return '<div class="scrim" data-scrim="1"><div class="modal" role="dialog" aria-modal="true" aria-label="Form preview">' +
+    return '<div class="scrim" data-scrim="1"><div class="modal formprev" role="dialog" aria-modal="true" aria-label="Form preview">' +
       '<div class="mhead"><div><div class="mini">Form preview</div><h2 class="serif">' + esc(S.name) + '</h2></div>' +
       '<button type="button" class="icon-btn" data-act="closemodal" aria-label="Close">' + ic('x') + '</button></div>' +
-      '<div class="ftabs" role="tablist"><button type="button" class="on">Tahleel form</button>' +
-      '<button type="button" disabled>Google Forms <em>Later</em></button><button type="button" disabled>Microsoft Forms <em>Later</em></button>' +
+      '<div class="ftabs"><span class="mute small">How respondents will see it. Use Export to make the real form.</span>' +
       '<span class="grow"></span><div class="seg" role="group" aria-label="Form language" title="Language of the form respondents see">' +
       '<button type="button" class="' + (!want ? 'on' : '') + '" data-act="lang" data-v="en">EN</button>' +
       '<button type="button" class="' + (want ? 'on' : '') + '" data-act="lang" data-v="ar">عربي</button></div></div>' +
       status +
-      '<div class="fbody' + (ar ? ' rtl' : '') + '"' + (ar ? ' dir="rtl" lang="ar"' : '') + '>' + body + '</div>' +
+      (window.TX && window.TX.preview ? '<div class="fbody fpwrap">' + window.TX.preview(S, ar ? 'ar' : 'en') + '</div>' : '<div class="fbody' + (ar ? ' rtl' : '') + '"' + (ar ? ' dir="rtl" lang="ar"' : '') + '>' + body + '</div>') +
       '<div class="mfoot"' + (ar ? ' dir="rtl"' : '') + '><span class="mute">' + (ar ? TC.AR_UI.questions + ': ' + n + ' · ' + TC.fmtTimeAr(sec) : n + ' questions · ' + esc(TC.fmtTime(sec))) + '</span>' +
       '<span class="mute">' + (ar ? TC.AR_UI.preview : 'Preview only. Nothing is sent.') + '</span></div></div></div>';
   }
+
+  // Google Form: the script and the four steps to run it.
+  function gformModal(S) {
+    var steps = ['Open script.google.com and click New project.', 'Delete the code that is there, then paste the script.', 'Click Run. Google asks you to allow the script to create a form in your account; allow it.', 'Open the Execution log: it shows the link to edit the form and the link to send to respondents.'];
+    return '<div class="scrim" data-scrim="1"><div class="modal narrow" role="dialog" aria-modal="true" aria-label="Export to Google Forms">' +
+      '<div class="mhead"><div><div class="mini">Export</div><h2 class="serif">Google Form</h2></div>' +
+      '<button type="button" class="icon-btn" data-act="closemodal" aria-label="Close">' + ic('x') + '</button></div>' +
+      '<div class="gbody"><p class="mute">Google does not accept form files, so Tahleel gives you a short script that builds the form in your own Google account. Tahleel never sees your Google account.</p>' +
+      '<ol class="gsteps">' + steps.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' +
+      '<div class="qrow"><button type="button" class="btn-dark" data-act="gcopy">' + ic('file') + (TA.ui.copied ? ' Copied' : ' Copy the script') + '</button>' +
+      '<button type="button" class="btn-ghost" data-act="pexport" data-v="gs">' + ic('download') + ' Download it</button>' +
+      '<a class="btn-ghost" href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">Open Apps Script ' + ic('arrowR') + '</a></div>' +
+      '<p class="mute small">Check the form in Google before you send it. Rating questions appear as one choice per label.</p></div></div></div>';
+  }
+
+  // Saves a file the user asked for (export buttons).
+  TA.saveFile = function (name, data, type) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type: (type || 'text/plain') + ';charset=utf-8' }));
+    a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+  };
 
   function railHTML() {
     var open = TA.ui.recentOpen;
@@ -354,12 +441,18 @@
   function recentHTML() {
     if (!TA.ui.recentOpen) return '';
     var S = TA.state();
-    return '<div class="rlabel">Recent</div>' + TA.sessions().map(function (s) {
-      var tag = s.demo ? 'Demo' : (s.view === 'plan' ? 'Plan' : 'Draft');
+    var list = TA.sessions();
+    if (!list.length) return '<div class="rlabel">Recent</div><p class="rnone">Nothing yet. Plans, questionnaire checks and analyses you start appear here.</p>';
+    return '<div class="rlabel">Recent</div>' + list.map(function (s) {
+      var tag = kindTag(s);
       return '<button type="button" class="ritem' + (S && S.id === s.id ? ' on' : '') + '" data-act="open" data-id="' + s.id + '" title="' + esc(s.objective) + '">' +
         '<span class="rt">' + esc(shorten(s.name, 30)) + '</span><span class="rtag">' + tag + '</span></button>';
     }).join('');
   }
+
+  // Shared with chat-ui.js, which lays the workspace out as a conversation plus a canvas.
+  TA.V = { fieldHTML: fieldHTML, constructsEditor: constructsEditor, constructBlocks: constructBlocks, flagsView: flagsView,
+    consentSection: consentSection, ethicsSection: ethicsSection, ethicsNotes: ethicsNotes, summary: summary, exportMenu: exportMenu, flagsAll: flagsAll, kindTag: kindTag, DOTS: DOTS };
 
   TA.render = function render() {
     var main = document.getElementById('main');
@@ -375,7 +468,22 @@
     recent.classList.toggle('open', TA.ui.recentOpen);
     var plan = !!(S && S.view === 'plan');
     main.classList.toggle('is-plan', plan);
-    main.innerHTML = !S ? homeView() : (plan ? planView(S) : flowView(S));
+    var review = !!(S && S.view === 'review' && TA.reviewView);
+    main.classList.toggle('is-review', review);
+    if (TA.chatShell) {
+      var cv = main.querySelector('.canvas-body'), cScroll = cv ? cv.scrollTop : 0, th = main.querySelector('.cthread'), tScroll = th ? th.scrollTop : 0;
+      var key = TA.chatKey ? TA.chatKey(S) : '';
+      main.className = 'main cwmain';
+      main.innerHTML = TA.chatShell(S);
+      var ncv = main.querySelector('.canvas-body');
+      if (ncv && TA._canvasKey === (S && S.id + '|' + S.tab)) ncv.scrollTop = cScroll;
+      TA._canvasKey = S && S.id + '|' + S.tab;
+      var nth = main.querySelector('.cthread');
+      if (nth) nth.scrollTop = TA._chatKey === key ? tScroll : nth.scrollHeight;
+      if (TA._chatKey !== key && TA.chatFocus) TA.chatFocus(S);
+      TA._chatKey = key;
+    } else {
+    main.innerHTML = !S ? homeView() : (review ? TA.reviewView(S) : (plan ? planView(S) : flowView(S)));
     main.scrollTop = plan ? 0 : mScroll;
     var nd = main.querySelector('.doc');
     if (nd) nd.scrollTop = dScroll;
@@ -384,8 +492,10 @@
     TA._lastTab = wTab;
     var chm = document.getElementById('chm');
     if (chm) chm.scrollTop = chm.scrollHeight;
-    document.getElementById('modal').innerHTML = S && TA.ui.modal === 'form' ? formModal(S) : '';
-    main.querySelectorAll('textarea.qtext, textarea.story').forEach(TA.autosize);
+    }
+    document.getElementById('modal').innerHTML = !S ? '' : TA.ui.modal === 'form' ? formModal(S) : TA.ui.modal === 'gform' ? gformModal(S) : '';
+    main.querySelectorAll('textarea.qtext, textarea.story, textarea.stext').forEach(TA.autosize);
+    if (TA.save) TA.save();
     main.querySelectorAll('input.oin').forEach(TA.fitOpt);
   };
 

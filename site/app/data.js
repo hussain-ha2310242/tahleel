@@ -215,7 +215,8 @@
           var num = Number(v), li = c.levels.map(function (x) { return x.toLowerCase(); }).indexOf(v.toLowerCase());
           v = li > -1 ? li + 1 : (isFinite(num) ? num : null);
         } else if (v !== null && (c.kind === 'numeric' || c.kind === 'duration')) { v = Number(v); if (!isFinite(v)) v = null; }
-        else if (v !== null && c.kind === 'binary') { v = /^(1|yes|true|selected)$/i.test(v) ? 1 : 0; }
+        else if (c.kind === 'binary') { v = v !== null && /^(1|yes|true|selected|checked|x)$/i.test(v) ? 1 : 0; }
+        else if (v !== null && c.kind === 'categorical' && c.levels) { var lv = c.levels.filter(function (x) { return x.toLowerCase() === v.toLowerCase(); })[0]; if (lv) v = lv; }
         r[id] = v;
       });
       if (!r.respondent) r.respondent = 'R' + String(ri + 1).padStart(4, '0');
@@ -223,6 +224,112 @@
     });
     scaleScores(rows, dict);
     return { source: 'upload', created: new Date().toISOString(), columns: dict, rows: rows };
+  }
+
+  // ---------- Data first: infer a dictionary from an uploaded file ----------
+  // Ordered answer sets Tahleel recognises. Values are matched without case; levels keep this order.
+  var ORDERED = [
+    ['Strongly disagree', 'Disagree', 'Neutral', 'Agree', 'Strongly agree'],
+    ['Strongly disagree', 'Disagree', 'Neither agree nor disagree', 'Agree', 'Strongly agree'],
+    ['Strongly disagree', 'Disagree', 'Somewhat disagree', 'Neutral', 'Somewhat agree', 'Agree', 'Strongly agree'],
+    ['Never', 'Rarely', 'Sometimes', 'Often', 'Always'],
+    ['Never', 'Rarely', 'Sometimes', 'Often', 'Very often'],
+    ['Never', 'Once', 'A few times', 'Monthly', 'Weekly', 'Daily'],
+    ['Never', 'Less than once a month', 'Monthly', 'Weekly', 'Daily'],
+    ['Not at all', 'A little', 'Somewhat', 'Mostly', 'Completely'],
+    ['Not at all', 'Slightly', 'Moderately', 'Very', 'Extremely'],
+    ['Very dissatisfied', 'Dissatisfied', 'Neutral', 'Satisfied', 'Very satisfied'],
+    ['Very dissatisfied', 'Dissatisfied', 'Neither satisfied nor dissatisfied', 'Satisfied', 'Very satisfied'],
+    ['Very poor', 'Poor', 'Fair', 'Good', 'Excellent'],
+    ['Very unlikely', 'Unlikely', 'Neutral', 'Likely', 'Very likely']
+  ];
+  var TICK = /^(yes|1|true|selected|checked|x)$/i;
+  function isNum(v) { return v !== '' && isFinite(Number(v)); }
+  function leadNum(v) { var m = String(v).match(/^\s*(\d+(\.\d+)?)/); return m ? Number(m[1]) : null; }
+
+  // Google Forms and Microsoft Forms export a tick-box question as one column ("A;B" or "A, B").
+  // Such a column becomes one Yes/blank column per option, named "Question: option".
+  function expandMulti(parsed) {
+    var headers = [], cols = [];
+    parsed.headers.forEach(function (h, i) {
+      var vals = parsed.rows.map(function (r) { return r[i] == null ? '' : String(r[i]).trim(); });
+      var filled = vals.filter(function (v) { return v; });
+      var sep = filled.filter(function (v) { return v.indexOf(';') > -1; }).length >= 2 ? ';' : (filled.filter(function (v) { return v.indexOf(', ') > -1; }).length >= 2 ? ', ' : '');
+      var parts = {}, multiRows = 0;
+      if (sep) filled.forEach(function (v) { var ps = v.split(sep).map(function (x) { return x.trim(); }).filter(Boolean); if (ps.length > 1) multiRows++; ps.forEach(function (x) { parts[x] = (parts[x] || 0) + 1; }); });
+      var opts = Object.keys(parts);
+      var looksMulti = sep && opts.length >= 2 && opts.length <= 15 && opts.length < Object.keys(filled.reduce(function (a, v) { a[v] = 1; return a; }, {})).length && multiRows >= Math.max(2, filled.length * 0.1) && opts.every(function (o) { return o.length <= 80; });
+      if (!looksMulti) { headers.push(h); cols.push(function (r) { return r[i]; }); return; }
+      opts.sort(function (a, b) { return parts[b] - parts[a]; }).forEach(function (o) {
+        headers.push(h + ': ' + o);
+        cols.push(function (r) { var v = r[i] == null ? '' : String(r[i]); return v.split(sep).map(function (x) { return x.trim(); }).indexOf(o) > -1 ? 'Yes' : ''; });
+      });
+    });
+    if (headers.length === parsed.headers.length) return parsed;
+    return { headers: headers, rows: parsed.rows.map(function (r) { return cols.map(function (f) { return f(r); }); }), expanded: true };
+  }
+
+  // One entry per column: { header, kind, levels, group, option, ordered }. kind is a dictionary kind or 'ignore'.
+  function infer(parsed) {
+    var n = parsed.rows.length, out = [], hasId = false, hasDur = false, hasConsent = false;
+    parsed.headers.forEach(function (h, i) {
+      var vals = parsed.rows.map(function (r) { return r[i] == null ? '' : String(r[i]).trim(); }).filter(function (v) { return v !== ''; });
+      var distinct = {}; vals.forEach(function (v) { distinct[v] = (distinct[v] || 0) + 1; });
+      var keys = Object.keys(distinct), lower = keys.map(function (k) { return k.toLowerCase(); });
+      var e = { header: h, index: i, kind: 'text', levels: null, filled: vals.length };
+      if (!vals.length) { e.kind = 'ignore'; out.push(e); return; }
+      // Form metadata (Google Forms timestamp, Kobo _uuid, start, end): left out unless the user includes it.
+      if (/^_|^(timestamp|start|end|today|deviceid|submission ?time|__version__|meta.*)$/i.test(h.trim())) { e.kind = 'ignore'; e.meta = true; out.push(e); return; }
+      if (!hasId && /\b(id|respondent|uuid|response ?id|record)\b/i.test(h) && keys.length === vals.length) { e.kind = 'id'; hasId = true; out.push(e); return; }
+      if (!hasDur && /(time taken|duration|seconds|_sec\b)/i.test(h) && vals.every(isNum)) { e.kind = 'duration'; hasDur = true; out.push(e); return; }
+      if (!hasConsent && /consent|agree to take part/i.test(h) && lower.every(function (k) { return k === 'yes' || k === 'no'; })) { e.kind = 'categorical'; e.levels = ['Yes', 'No']; e.consent = true; hasConsent = true; out.push(e); return; }
+      var set = ORDERED.filter(function (o) { var ol = o.map(function (x) { return x.toLowerCase(); }); return lower.every(function (k) { return ol.indexOf(k) > -1; }); })
+        .sort(function (a, b) { return a.length - b.length; })[0];
+      if (set && keys.length >= 2) { e.kind = 'likert'; e.levels = set.slice(); out.push(e); return; }
+      var pre = h.indexOf(': ') > 0 ? h.slice(0, h.lastIndexOf(': ')) : '';
+      if (pre && keys.every(function (k) { return TICK.test(k); })) { e.kind = 'binary'; e.group = pre; e.option = h.slice(h.lastIndexOf(': ') + 2); out.push(e); return; }
+      if (vals.every(isNum) && keys.length > 12) { e.kind = 'numeric'; out.push(e); return; }
+      if (keys.length <= 30 && keys.length <= Math.max(6, n / 4)) {
+        e.kind = 'categorical';
+        var numericLead = keys.every(function (k) { return leadNum(k) != null || /prefer not|other|don.?t know/i.test(k); });
+        e.levels = numericLead
+          ? keys.slice().sort(function (a, b) { var x = leadNum(a), y = leadNum(b); if (x == null) return 1; if (y == null) return -1; return x - y; })
+          : keys.slice().sort(function (a, b) { return distinct[b] - distinct[a]; });
+        e.ordered = numericLead;
+        if (lower.every(function (k) { return k === 'yes' || k === 'no'; })) e.levels = ['Yes', 'No'];
+        out.push(e); return;
+      }
+      e.kind = vals.every(isNum) ? 'numeric' : 'text';
+      out.push(e);
+    });
+    // A tick-box group needs at least two options; a single one is a yes/no question.
+    var groups = {}; out.forEach(function (e) { if (e.kind === 'binary') groups[e.group] = (groups[e.group] || 0) + 1; });
+    out.forEach(function (e) { if (e.kind === 'binary' && groups[e.group] < 2) { e.kind = 'categorical'; e.levels = ['Yes', 'No']; delete e.group; } });
+    return out;
+  }
+
+  // Dictionary and header map from the confirmed entries. Questions are numbered in file order.
+  function inferDictionary(entries) {
+    var dict = [], map = {}, qn = 0, groupId = {}, groupN = {};
+    entries.forEach(function (e) {
+      var h = e.header;
+      if (e.kind === 'ignore') { map[h] = ''; return; }
+      if (e.kind === 'id') { dict.push({ id: 'respondent', label: h, kind: 'id', source: 'meta' }); map[h] = 'respondent'; return; }
+      if (e.kind === 'duration') { dict.push({ id: 'duration_sec', label: h, kind: 'duration', source: 'meta' }); map[h] = 'duration_sec'; return; }
+      if (e.consent && e.kind === 'categorical') { dict.push({ id: 'consent', label: h, kind: 'categorical', levels: ['Yes', 'No'], source: 'consent' }); map[h] = 'consent'; return; }
+      var c;
+      if (e.kind === 'binary') {
+        if (!groupId[e.group]) { groupId[e.group] = 'Q' + (++qn); groupN[e.group] = 0; }
+        var gid = groupId[e.group];
+        c = { id: gid + '_' + (++groupN[e.group]), label: h, kind: 'binary', levels: ['Not selected', 'Selected'], option: e.option, group: gid, source: 'question' };
+      } else {
+        c = { id: 'Q' + (++qn), label: h, kind: e.kind, source: 'question' };
+        if (e.kind === 'likert' || e.kind === 'categorical') c.levels = (e.levels || []).slice();
+        if (e.kind === 'categorical' && e.ordered) c.ordered = true;
+      }
+      dict.push(c); map[h] = c.id;
+    });
+    return { dict: dict, map: map };
   }
 
   // ---------- Checks (flagged, never deleted) ----------
@@ -261,7 +368,7 @@
     return data.rows.filter(function (_, i) { return !drop[i]; });
   }
 
-  var TD = { rng: rng, dictionary: dictionary, col: col, scaleScores: scaleScores, synth: synth, parseCSV: parseCSV, toCSV: toCSV, matchColumns: matchColumns, fromCSV: fromCSV, checks: checks, activeRows: activeRows, slug: slug };
+  var TD = { expandMulti: expandMulti, infer: infer, inferDictionary: inferDictionary, rng: rng, dictionary: dictionary, col: col, scaleScores: scaleScores, synth: synth, parseCSV: parseCSV, toCSV: toCSV, matchColumns: matchColumns, fromCSV: fromCSV, checks: checks, activeRows: activeRows, slug: slug };
   if (typeof module !== 'undefined' && module.exports) module.exports = TD;
   else root.TD = TD;
 })(this);

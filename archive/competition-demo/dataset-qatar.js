@@ -29,7 +29,7 @@
     { id: 'survey_completion_time', label: 'Survey Completion Time (seconds)', type: 'numeric', range: [60, 3600] }
   ];
 
-  var ROWS = 
+  var ROWS = [
     {participant_id:"QAT-0001",age:41,sex:"Male",bmi:30.7,physical_activity:"Inactive",weekly_activity_minutes:3.9,smoking_status:"Never",monthly_income:5059,education_level:"Secondary",family_history_diabetes:0,diabetes_status:0,sleep_hours:6.9,survey_completion_time:245},
     {participant_id:"QAT-0002",age:33,sex:"Male",bmi:25.5,physical_activity:"Moderate",weekly_activity_minutes:201.7,smoking_status:"Never",monthly_income:4873,education_level:"Primary",family_history_diabetes:0,diabetes_status:0,sleep_hours:5.8,survey_completion_time:371},
     {participant_id:"QAT-0003",age:43,sex:"Male",bmi:27.2,physical_activity:"Moderate",weekly_activity_minutes:166.9,smoking_status:"Former",monthly_income:10640,education_level:"Secondary",family_history_diabetes:1,diabetes_status:0,sleep_hours:7.9,survey_completion_time:371},

@@ -6,15 +6,22 @@
   var TA = {};
   var sessions = [];
   var S = null;
-  var ui = { recentOpen: false, modal: null };
+  var ui = { recentOpen: false, modal: null, home: '' };
 
   function shorten(s, n) { s = String(s || ''); return s.length > n ? s.slice(0, n).trim() + '…' : s; }
+  // A plan name from the objective: whole words, up to about 60 characters, no ellipsis.
+  function nameFrom(s) {
+    s = String(s || '').trim().replace(/[.?!]+$/, '');
+    if (s.length <= 60) return s;
+    var cut = s.slice(0, 60), sp = cut.lastIndexOf(' ');
+    return (sp > 30 ? cut.slice(0, sp) : cut).replace(/[\s,;:–-]+(and|or|of|the|in|for|to|with|a|an)?$/i, '').trim();
+  }
   function nextStage(k) { var i = TC.STAGES.indexOf(k); return i > -1 && i < TC.STAGES.length - 1 ? TC.STAGES[i + 1] : null; }
   function refresh() { if (TA.render) TA.render(); }
 
   function newSession(objective) {
     return {
-      id: TC.uid('s'), objective: objective, name: shorten(objective, 36), demo: false,
+      id: TC.uid('s'), objective: objective, name: nameFrom(objective), isDemo: false,
       view: 'flow', stage: 'population', loaded: {}, confirmed: {}, editing: null, busy: '', notes: {},
       subActive: {}, subSteps: { population: [], design: [] }, fields: { population: [], design: [] },
       constructs: [], aiFlags: [], undo: [], history: [{ role: 'user', text: objective }],
@@ -28,7 +35,7 @@
   function demoSession() {
     var s = newSession('Understanding AI usage for projects in university');
     s.name = 'AI use in university';
-    s.demo = true; s.view = 'plan'; s.stage = 'flags';
+    s.isDemo = true; s.view = 'plan'; s.stage = 'flags';
     TC.STAGES.forEach(function (k) { s.loaded[k] = true; s.confirmed[k] = true; });
     s.fields.population = TC.defaultFields('population');
     s.fields.design = TC.defaultFields('design');
@@ -43,6 +50,7 @@
     s.chat = [{ role: 't', text: 'The plan is ready. Ask for a change here, or edit any text in the plan.' }];
     return s;
   }
+
 
   function historyPush(role, text) { if (S) { S.history.push({ role: role, text: String(text).slice(0, 400) }); if (S.history.length > 80) S.history.shift(); } }
 
@@ -67,6 +75,7 @@
     return {
       flags: S.aiFlags.concat(TC.localFlags(S)).map(function (f) { return f.title + ': ' + f.detail; }).slice(0, 10),
       estimatedSeconds: TC.totalSeconds(S.constructs) + TC.extraSeconds(S),
+      subObjectives: (S.sub && S.sub.list || []).filter(function (o) { return o.on; }).map(function (o) { return o.text; }),
       consent: !!(S.consent && S.consent.on),
       demographics: S.demo && S.demo.on ? S.demo.items.map(function (id) { var d = TC.demoItem(id); return d ? d.label : id; }) : [],
       subSteps: S.subSteps,
@@ -238,6 +247,7 @@
     } else {
       S.notes[target] = String(d.message || '').slice(0, 240);
       S.loaded[target] = true;
+      if (S.warn) S.warn[target] = false;
     }
   }
 
@@ -249,14 +259,27 @@
     }
     if ((st === 'constructs' || st === 'questions') && !S.constructs.length) S.constructs = TC.defaultConstructs();
     S.loaded[st] = true;
-    S.notes[st] = 'The planning service is unavailable, so starter content is loaded.' + (err ? ' (' + err + ')' : '');
+    if (err && window.console) console.warn('Tahleel planning service:', err);
+    S.warn = S.warn || {};
+    S.warn[st] = true;
+    S.notes[st] = st === 'population' || st === 'design'
+      ? "Tahleel's AI is not reachable right now, so these are standard starting values, not suggestions for your study. Set them yourself, or press the refresh button to try the AI again."
+      : st === 'flags'
+        ? "Tahleel's AI is not reachable right now, so only the built-in checks are listed. Press the refresh button to try the AI again."
+        : "Tahleel's AI is not reachable right now. The topics and questions below are an example from another study (AI use at a university), so you can see how this step works. Replace them with your own, or press the refresh button to try again.";
   }
 
-  function start(objective) {
+  // defer: create the session only; draftPopulation() starts the first stage later (after the specific objectives).
+  function start(objective, defer) {
     objective = String(objective || '').trim();
     if (!objective || S && S.busy) return;
     S = newSession(objective.charAt(0).toUpperCase() + objective.slice(1));
     sessions.unshift(S);
+    if (!defer) draftPopulation();
+    else refresh();
+  }
+  function draftPopulation() {
+    if (!S || S.loaded.population || S.busy === 'population') return;
     S.busy = 'population';
     refresh();
     later(S, apiCall(payload('start', 'population')), function (r) {
@@ -264,6 +287,7 @@
       if (r.ok) applyAI(r.data, 'population'); else fallback('population', r.error);
     });
   }
+  TA.draftPopulation = function () { draftPopulation(); };
 
   function confirm(k) {
     if (!S || S.busy) return;
@@ -300,7 +324,7 @@
     later(S, apiCall(payload('prompt', stage, text)), function (r) {
       S.busy = '';
       if (r.ok) { applyAI(r.data, stage, 'merge'); historyPush('assistant', r.data.message || 'Updated.'); }
-      else { S.undo.pop(); S.notes[stage] = 'Could not apply that change. ' + (r.error || ''); }
+      else { S.undo.pop(); S.notes[stage] = 'Could not apply that change. ' + TA.friendly(r.error); }
     });
   }
 
@@ -322,7 +346,7 @@
         } else applyAI(r.data, stage);
       } else {
         S.undo.pop();
-        S.notes[c ? 'questions' : stage] = 'Could not regenerate. ' + (r.error || '');
+        S.notes[c ? 'questions' : stage] = 'Could not regenerate. ' + TA.friendly(r.error);
       }
     });
   }
@@ -503,7 +527,7 @@
       later(S, apiCall(payload('ask', 'plan', text)), function (r) {
         S.busy = '';
         if (r.ok) { S.chat.push({ role: 't', text: String(r.data.message).slice(0, 1400) }); historyPush('assistant', r.data.message); }
-        else S.chat.push({ role: 't', text: 'Could not answer that. ' + (r.error || '') });
+        else S.chat.push({ role: 't', text: 'Could not answer that. ' + TA.friendly(r.error) });
       });
       return;
     }
@@ -512,7 +536,7 @@
     refresh();
     later(S, apiCall(payload('plan', 'plan', text)), function (r) {
       S.busy = '';
-      if (!r.ok) { S.undo.pop(); S.chat.push({ role: 't', text: 'Could not apply that. ' + (r.error || '') }); return; }
+      if (!r.ok) { S.undo.pop(); S.chat.push({ role: 't', text: 'Could not apply that. ' + TA.friendly(r.error) }); return; }
       applyAI(r.data, 'plan', 'merge');
       var changed = sectionsChanged(before);
       var last = S.chat[S.chat.length - 1];
@@ -582,30 +606,133 @@
     later(S, apiCall(payload('translate', 'form')), function (r) {
       S.busy = '';
       if (r.ok && r.data.constructs) S.formAr = { sig: sig, constructs: r.data.constructs };
-      else S.formArError = 'The Arabic version could not be made. ' + (r.error || '');
+      else S.formArError = 'The Arabic version could not be made. ' + TA.friendly(r.error);
     });
   }
   TA.setLang = setLang;
   TA.setName = function (v) { if (S) S.name = v; };
   TA.setObjective = function (v) { if (S) S.objective = v; };
-  TA.newSession = function () { S = null; ui.modal = null; };
+  TA.newSession = function () { S = null; ui.modal = null; ui.home = ''; };
+  TA.setHome = function (v) { S = null; ui.modal = null; ui.home = v || ''; };
   TA.select = function (id) { S = sessions.filter(function (s) { return s.id === id; })[0] || S; };
   TA.openDemo = function () {
-    var d = sessions.filter(function (s) { return s.demo; })[0];
+    var d = sessions.filter(function (s) { return s.isDemo; })[0];
     if (!d) { d = demoSession(); sessions.push(d); }
     S = d;
     S.view = 'plan';
   };
+  // Questionnaire review (v0.4): a review session lives in the same list as plans.
+  TA.openReview = function (name) {
+    var s = newSession(name || 'Questionnaire review');
+    s.name = shorten(name || 'Questionnaire review', 36);
+    s.kind = 'review'; s.view = 'review';
+    s.history = [];
+    sessions.unshift(s);
+    S = s; ui.modal = null;
+    return s;
+  };
+  // Analyse (data first): no plan. The data dictionary is inferred from the uploaded file and confirmed by the user.
+  TA.openAnalyse = function () {
+    var s = newSession('');
+    s.name = 'Survey results';
+    s.kind = 'analyse'; s.view = 'plan'; s.tab = 'data';
+    s.stage = 'flags';
+    TC.STAGES.forEach(function (k) { s.confirmed[k] = true; });
+    s.history = [{ role: 'event', text: 'Started an analysis from a data file' }];
+    sessions.unshift(s);
+    S = s; ui.modal = null;
+    return s;
+  };
+  // Hands a reviewed questionnaire to the planner as a plan. Sections become constructs; wording is kept as is.
+  TA.importPlan = function (name, objective, constructs) {
+    var s = newSession(objective || name);
+    s.name = shorten(name, 36);
+    s.view = 'plan'; s.stage = 'flags'; s.imported = true;
+    TC.STAGES.forEach(function (k) { s.loaded[k] = true; s.confirmed[k] = true; });
+    s.fields.population = TC.defaultFields('population');
+    s.fields.design = TC.defaultFields('design');
+    s.subSteps.population = TC.defaultSubSteps('population');
+    s.subSteps.design = TC.defaultSubSteps('design');
+    s.subActive = { population: s.subSteps.population[0] ? s.subSteps.population[0].id : '', design: s.subSteps.design[0] ? s.subSteps.design[0].id : '' };
+    s.constructs = constructs.map(function (c) {
+      return { id: TC.uid('c'), name: c.name, description: c.description, count: c.questions.length, questions: c.questions.map(function (q) {
+        var type = TC.RESPONSE[q.responseType] ? q.responseType : 'open';
+        return { id: TC.uid('q'), text: q.text, responseType: type, options: (q.options || []).slice(), reworded: false };
+      }) };
+    });
+    s.history = [{ role: 'event', text: 'Imported a reviewed questionnaire' }];
+    s.chat = [{ role: 't', text: 'Imported from the questionnaire review. Population and design use starting values; set them before you rely on the plan.' }];
+    sessions.unshift(s);
+    S = s;
+    return s;
+  };
+  // ---------- Keep work across page reloads ----------
+  // Plans, questionnaire checks and analysis set-ups are kept in this browser. Response data is not kept:
+  // survey answers may be sensitive and the computer may be shared, so the file is uploaded again after a reload.
+  var KEY = 'tahleel.work.v1', saveTimer = null;
+  function store() { try { return window.localStorage; } catch (e) { return null; } }
+  function settle(s) {
+    if (s.busy) {
+      if (TC.STAGES.indexOf(s.busy) > -1 && !s.loaded[s.busy]) s.notes[s.busy] = 'This step was interrupted when the page closed. Press the refresh button to draft it again.';
+      s.busy = '';
+    }
+    (s.constructs || []).forEach(function (c) { c.busy = false; });
+    var R0 = s.review;
+    if (R0) {
+      R0.loading = '';
+      if (R0.aiStructure && R0.aiStructure.status === 'running') R0.aiStructure = { status: '', items: null, note: '' };
+      if (R0.ai && R0.ai.status === 'running') { R0.ai.status = 'done'; R0.ai.errors = (R0.ai.errors || []).concat(['interrupted']); }
+      Object.keys(R0.rewrites || {}).forEach(function (k) { if (R0.rewrites[k] && R0.rewrites[k].status === 'busy') delete R0.rewrites[k]; });
+    }
+    s.upload = null;
+    return s;
+  }
+  function light(s) {
+    var o = {};
+    Object.keys(s).forEach(function (k) { o[k] = s[k]; });
+    if (o.data) { o.dataGone = { file: o.data.file || (o.data.source === 'synthetic' ? 'synthetic data' : 'your file'), rows: o.data.rows.length }; }
+    o.data = null; o.upload = null; o.results = {}; o.report = null; o.flags = []; o.excluded = {}; o.quality = null;
+    if (o.tab === 'analysis' || o.tab === 'report') o.tab = 'data';
+    return o;
+  }
+  TA.save = function () {
+    var st = store(); if (!st) return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      try {
+        var list = sessions.filter(function (s) { return !s.isDemo; }).slice(0, 30).map(light);
+        st.setItem(KEY, JSON.stringify({ v: 1, saved: new Date().toISOString(), sessions: list }));
+      } catch (e) { if (window.console) console.warn('Tahleel could not keep your work in this browser:', e && e.message); }
+    }, 400);
+  };
+  TA.restore = function () {
+    var st = store(); if (!st) return;
+    try {
+      var raw = st.getItem(KEY); if (!raw) return;
+      var j = JSON.parse(raw);
+      if (j && Array.isArray(j.sessions)) sessions = j.sessions.filter(function (s) { return s && s.id; }).map(settle).concat(sessions.filter(function (s) { return s.isDemo; }));
+    } catch (e) { if (window.console) console.warn('Tahleel could not read saved work:', e && e.message); }
+  };
+
+  // Developer-only controls (synthetic data, test files) show with ?dev=1 or ?demo=1.
+  TA.dev = /[?&](dev|demo)=1\b/.test(window.location.search);
+  // Plain message for a failed AI call. The technical reason goes to the console, not the screen.
+  TA.friendly = function (err) {
+    if (err && window.console) console.warn('Tahleel AI service:', err);
+    if (/timed out/i.test(err || '')) return "Tahleel's AI took too long to answer. Try again.";
+    if (!err || /GROQ_API_KEY|not reachable|unavailable|fetch|network|50\d|rate limit/i.test(err)) return "Tahleel's AI is not reachable right now.";
+    return "Tahleel's AI gave an answer it could not use. Try again.";
+  };
   TA.toggleRecent = function () { ui.recentOpen = !ui.recentOpen; };
   TA.openModal = function (name) { ui.modal = name; };
   TA.closeModal = function () { ui.modal = null; };
-  TA.helpers = { CATS: CATS, shorten: shorten };
+  TA.helpers = { CATS: CATS, shorten: shorten, nameFrom: nameFrom };
   TA.setSessions = function (list) { sessions = list; };
+  // ?demo=1 opens the developer demo plan. It is not offered anywhere in the interface.
   TA.init = function (opts) {
-    var demo = demoSession();
-    sessions = [demo];
-    S = opts && opts.demo ? demo : null;
-    if (S) S.view = 'plan';
+    opts = opts || {};
+    TA.restore();
+    if (opts.demo) { var demo = demoSession(); sessions.unshift(demo); S = demo; S.view = 'plan'; }
   };
 
   window.TA = TA;

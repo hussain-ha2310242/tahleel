@@ -3,8 +3,8 @@
   var I = window.TI.ic;
 
   var STAGES = ['population', 'design', 'constructs', 'questions', 'flags'];
-  var STAGE_TITLE = { population: 'Target population', design: 'Sampling and design', constructs: 'Constructs', questions: 'Questions', flags: 'Flags' };
-  var STAGE_SHORT = { population: 'Population', design: 'Design', constructs: 'Constructs', questions: 'Questions', flags: 'Flags' };
+  var STAGE_TITLE = { population: 'Who you will survey', design: 'Design and sampling', constructs: 'What to measure', questions: 'Questions', flags: 'Checks before you finish' };
+  var STAGE_SHORT = { population: 'Who', design: 'Design', constructs: 'Measures', questions: 'Questions', flags: 'Checks' };
   var FIELD_TYPES = ['text', 'number', 'select', 'multiselect', 'chips', 'range', 'stepper', 'toggle', 'tiles'];
 
   // Predefined question response types. sec = estimated seconds per question.
@@ -47,7 +47,7 @@
   function topbar(opts) {
     opts = opts || {};
     var right = opts.right || '';
-    var profile = opts.profile === false ? '' :
+    var profile = opts.profile !== true ? '' :
       '<span class="profile" title="Demo user"><span class="avatar">' + esc(initials(profileName)) + '</span><span>' + esc(profileName) + '</span><span class="tag">Demo</span></span>';
     return '<header class="topbar"><a class="wordmark" href="' + (opts.home || '/') + '">Tahleel</a><div class="topbar-r">' + right + profile + '</div></header>';
   }
@@ -70,7 +70,7 @@
       { id: 'region', stage: 'population', sub: 'where', label: 'Region', type: 'select', options: REGION, value: 'Qatar' },
       { id: 'include', stage: 'population', sub: 'eligibility', label: 'Include', type: 'chips', options: INCLUDE, value: [INCLUDE[0], INCLUDE[1]] },
       { id: 'exclude', stage: 'population', sub: 'eligibility', label: 'Exclude', type: 'chips', options: EXCLUDE, value: [EXCLUDE[0], EXCLUDE[1]] },
-      { id: 'size', stage: 'population', sub: 'size', label: 'Responses', type: 'stepper', min: 50, max: 800, step: 10, value: 356 }
+      { id: 'size', stage: 'population', sub: 'size', label: 'Completed responses needed', type: 'stepper', min: 50, max: 800, step: 10, value: 356 }
     ];
     if (stage === 'design') return [
       { id: 'studyType', stage: 'design', sub: 'type', label: 'Study type', type: 'select', options: STUDY, value: STUDY[0] },
@@ -148,7 +148,12 @@
     if (method && method.value === 'Convenience') out.push({ source: 'rule', category: 'sampling', title: 'Sampling bias', detail: 'Convenience sampling over-represents students who respond easily. Limits generalisation.' });
     var size = (state.fields && state.fields.population || []).filter(function (f) { return f.id === 'size'; })[0];
     if (size && Number(size.value) < 100) out.push({ source: 'rule', category: 'statistics', title: 'Statistical power', detail: 'Under 100 responses. Small differences between groups may not be detectable.' });
-    out.push({ source: 'rule', category: 'statistics', title: 'Analysis wording', detail: 'Report effect sizes with confidence intervals, not only p-values.' });
+    // Cause-and-effect wording with a design that cannot show it (workflow plan, check T6).
+    var study = (state.fields && state.fields.design || []).filter(function (f) { return f.id === 'studyType'; })[0];
+    if (/\b(affects?|effects?|impacts?|causes?|influences?|leads? to|results? in)\b/i.test(state.objective || '') && (!study || !/experiment|randomi[sz]ed/i.test(study.value))) {
+      out.push({ source: 'rule', category: 'risk', title: 'Cause and effect', detail: 'Your objective asks about an effect, but a survey at one point in time can only show whether two things are related. Say "is related to" in the objective and report, or choose a design that can show cause.' });
+    }
+    out.push({ source: 'rule', category: 'statistics', title: 'Report effect sizes', detail: 'Report how big each difference or relationship is, with a confidence interval, not only whether p is below .05.' });
     return out;
   }
 

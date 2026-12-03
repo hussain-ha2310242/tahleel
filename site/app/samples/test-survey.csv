@@ -1,0 +1,241 @@
+Respondent ID,Time taken (seconds),Consent,"In the past month, how often did you use AI tools for your university projects?",Which project tasks have you used AI tools for?: Finding sources,Which project tasks have you used AI tools for?: Summarising readings,Which project tasks have you used AI tools for?: Writing drafts,Which project tasks have you used AI tools for?: Coding or data analysis,Which project tasks have you used AI tools for?: Editing and proofreading,AI tools help me finish project tasks more quickly.,To what extent do you think AI tools make university projects easier?,AI tools improve the quality of my project work.,AI tools help me understand difficult course material.,I trust the answers AI tools give me for academic work.,AI tools give accurate information in my subject area.,I feel confident using AI output in graded work.,I am worried about breaking academic integrity rules when I use AI.,I worry that using AI could be seen as cheating.,My university gives clear guidance on AI use in projects.,My instructors explain when AI use is allowed.,Age group,Gender,Nationality,College,Study level
+R0001,114,Yes,Never,Yes,Yes,,,,Agree,Mostly,Neutral,Neutral,Strongly agree,Strongly agree,Agree,Strongly agree,Strongly agree,Neutral,Agree,21–24,Male,Syria,Health Sciences,Undergraduate
+R0002,138,Yes,Once,,,,Yes,,Strongly agree,Completely,Strongly agree,Strongly agree,Neutral,Agree,Neutral,Neutral,Neutral,Agree,Agree,21–24,Female,Qatar,Sharia and Islamic Studies,Undergraduate
+R0003,153,Yes,A few times,Yes,Yes,,Yes,,Strongly agree,,Strongly agree,Agree,Strongly agree,Strongly agree,Strongly agree,Strongly agree,Strongly agree,Agree,Strongly disagree,21–24,Female,Lebanon,Engineering,Undergraduate
+R0004,103,Yes,Weekly,Yes,Yes,Yes,,,Neutral,Mostly,Agree,Neutral,Disagree,Disagree,Neutral,Disagree,Neutral,Agree,Neutral,25–29,Male,Algeria,Sharia and Islamic Studies,Undergraduate
+R0005,110,Yes,Daily,Yes,Yes,Yes,Yes,Yes,Neutral,Completely,Neutral,Agree,Neutral,Strongly agree,Strongly agree,Strongly agree,Strongly agree,,Neutral,18–20,Male,Qatar,Arts and Sciences,Master's
+R0006,95,Yes,A few times,,,Yes,,Yes,Agree,Mostly,Neutral,Strongly agree,Disagree,Agree,Agree,,Neutral,Agree,Neutral,18–20,Female,Jordan,Sharia and Islamic Studies,Undergraduate
+R0007,80,Yes,A few times,,Yes,Yes,,,Agree,Mostly,Agree,Agree,Strongly agree,Agree,Strongly agree,Strongly agree,Strongly agree,Disagree,Strongly agree,18–20,Male,Qatar,Pharmacy,Master's
+R0008,119,Yes,Never,,,,,,Agree,Somewhat,Neutral,Agree,Disagree,Strongly disagree,,Strongly disagree,Disagree,Disagree,Agree,21–24,Male,Jordan,Arts and Sciences,Undergraduate
+R0009,115,Yes,A few times,Yes,Yes,,,,Neutral,Somewhat,Neutral,Neutral,Neutral,Neutral,Disagree,Neutral,Strongly agree,Neutral,Agree,21–24,Female,Pakistan,Engineering,Undergraduate
+R0010,187,Yes,Weekly,Yes,Yes,,Yes,Yes,Agree,Somewhat,Neutral,Agree,Strongly agree,Strongly agree,Strongly agree,Agree,Neutral,Disagree,Agree,18–20,Female,Yemen,Medicine,Undergraduate
+R0011,123,Yes,Daily,,Yes,Yes,,Yes,Agree,Somewhat,Strongly agree,Strongly agree,Strongly agree,Agree,Strongly agree,Neutral,Neutral,Disagree,Neutral,21–24,Male,Pakistan,Arts and Sciences,Master's
+R0012,150,Yes,Daily,Yes,Yes,Yes,,Yes,Strongly agree,Mostly,Strongly agree,Strongly agree,Strongly agree,Strongly agree,Strongly agree,Neutral,Disagree,Neutral,Neutral,21–24,Female,Philippines,Arts and Sciences,Undergraduate
+R0013,96,Yes,Daily,,Yes,Yes,,,Disagree,Not at all,Disagree,Neutral,Agree,Agree,Neutral,Agree,Neutral,Strongly agree,Agree,18–20,Female,Egypt,Education,Undergraduate
+R0014,99,Yes,Daily,Yes,Yes,,Yes,Yes,Strongly agree,A little,Neutral,Strongly agree,Strongly agree,Strongly agree,Strongly agree,Strongly agree,Strongly agree,Disagree,Agree,18–20,Male,Jordan,Engineering,Master's
+R0015,113,Yes,Once,,,,,,Agree,Completely,Strongly agree,Strongly agree,Neutral,Agree,Agree,Strongly agree,Agree,Disagree,Neutral,30–39,Male,Egypt,Arts and Sciences,Undergraduate
+R0016,210,Yes,Weekly,,Yes,Yes,Yes,Yes,Agree,A little,Strongly agree,Neutral,Agree,Agree,Neutral,Strongly agree,Agree,,Neutral,18–20,Female,Egypt,Arts and Sciences,Undergraduate
+R0017,62,Yes,A few times,,,,Yes,,Strongly disagree,Not at all,Disagree,Disagree,Neutral,Agree,Agree,Disagree,Neutral,Strongly agree,Agree,18–20,Female,Tunisia,Business and Economics,Undergraduate
+R0018,130,No,,,,,,,,,,,,,,,,,,18–20,Female,Qatar,Arts and Sciences,Master's
+R0019,149,Yes,A few times,Yes,Yes,,,Yes,Neutral,Not at all,Neutral,Neutral,Agree,Strongly agree,Agree,Disagree,Neutral,Strongly agree,Strongly agree,21–24,Male,Syria,Sharia and Islamic Studies,Undergraduate
+R0020,150,Yes,A few times,Yes,Yes,Yes,Yes,,Strongly agree,Completely,Strongly agree,,Strongly agree,Strongly agree,Strongly agree,Neutral,Neutral,Agree,Strongly agree,25–29,Male,Morocco,Engineering,Doctoral
+R0021,275,Yes,Never,,,,,,Agree,Completely,Strongly agree,Agree,Disagree,Strongly disagree,Strongly disagree,Neutral,Agree,Disagree,Disagree,21–24,Male,Egypt,Arts and Sciences,Undergraduate
+R0022,100,Yes,A few times,Yes,,Yes,,Yes,Agree,Mostly,Agree,Agree,Agree,Strongly agree,Agree,Strongly agree,Agree,Agree,Disagree,25–29,Male,Qatar,Business and Economics,Undergraduate
+R0023,128,Yes,A few times,Yes,,,Yes,,Neutral,Somewhat,Neutral,Disagree,Neutral,Neutral,,Disagree,Disagree,Agree,Neutral,21–24,Female,Jordan,Health Sciences,Undergraduate
+R0024,160,Yes,Once,Yes,Yes,Yes,Yes,Yes,Strongly agree,Mostly,Neutral,Strongly agree,Agree,Agree,Neutral,Disagree,Disagree,Neutral,Agree,21–24,Male,Egypt,Law,Undergraduate
+R0025,159,Yes,Once,,,,,Yes,Disagree,A little,Neutral,Agree,Disagree,Strongly disagree,Neutral,Agree,Neutral,Neutral,Neutral,21–24,Male,Qatar,Sharia and Islamic Studies,Undergraduate
+R0026,183,Yes,Never,,,,,,Strongly agree,Mostly,Strongly agree,Strongly agree,Agree,Strongly agree,,Strongly disagree,Disagree,Neutral,Agree,18–20,Female,India,Arts and Sciences,Doctoral
+R0027,76,Yes,Weekly,Yes,Yes,Yes,,Yes,Strongly agree,Completely,Agree,Strongly agree,Agree,Agree,Neutral,Agree,Agree,Neutral,Agree,21–24,Female,Qatar,Health Sciences,Master's
+R0028,138,Yes,Weekly,Yes,,Yes,Yes,,Neutral,A little,Agree,,Disagree,Neutral,Neutral,Agree,Agree,Strongly disagree,Neutral,30–39,Female,Qatar,Education,Undergraduate
+R0029,119,Yes,Never,Yes,Yes,,,,Strongly disagree,Not at all,Strongly disagree,Disagree,Agree,Agree,Agree,Disagree,Neutral,Neutral,Strongly agree,21–24,Male,Jordan,Arts and Sciences,Undergraduate
+R0030,183,Yes,A few times,Yes,,Yes,Yes,,Neutral,A little,Neutral,Neutral,Strongly disagree,Disagree,Disagree,Neutral,Neutral,Strongly disagree,Neutral,25–29,Male,Jordan,Sharia and Islamic Studies,Undergraduate
+R0031,149,Yes,A few times,,,Yes,,Yes,Agree,Somewhat,Neutral,Neutral,,Disagree,,Disagree,Neutral,Strongly agree,Agree,21–24,Male,India,Sharia and Islamic Studies,Undergraduate
+R0032,99,Yes,Never,,,,,,Strongly agree,Completely,Agree,Strongly agree,Agree,Strongly agree,Neutral,,Agree,Agree,Neutral,21–24,Male,Algeria,Health Sciences,Undergraduate
+R0033,147,Yes,Never,Yes,Yes,Yes,,,Agree,Completely,Strongly agree,Agree,Neutral,Agree,Neutral,,Strongly agree,Neutral,Agree,21–24,Female,Syria,Arts and Sciences,Undergraduate
+R0034,111,Yes,Never,,Yes,,,,Neutral,Somewhat,Strongly agree,Neutral,Agree,Disagree,Disagree,Neutral,Neutral,Agree,Disagree,21–24,Male,Saudi Arabia,Sharia and Islamic Studies,Undergraduate
+R0035,137,Yes,,,Yes,Yes,,Yes,Agree,Completely,,Agree,Strongly disagree,Disagree,Neutral,Neutral,Agree,Disagree,Neutral,18–20,Female,Syria,Sharia and Islamic Studies,Undergraduate
+R0036,136,Yes,Weekly,Yes,Yes,Yes,,,Neutral,Not at all,Neutral,Neutral,Neutral,Strongly agree,Agree,Neutral,Neutral,,Strongly agree,21–24,Male,Jordan,Engineering,
+R0037,165,Yes,Weekly,,,,,Yes,Strongly agree,Completely,Strongly agree,Strongly agree,Strongly agree,Neutral,Agree,Neutral,Disagree,Strongly disagree,Disagree,18–20,Male,Qatar,Business and Economics,Undergraduate
+R0038,88,Yes,Weekly,,Yes,Yes,,Yes,Agree,Completely,Agree,Agree,Strongly agree,Agree,Neutral,Disagree,Disagree,Strongly agree,Strongly agree,18–20,Female,Palestine,Pharmacy,Undergraduate
+R0039,212,Yes,Weekly,,,Yes,,,Disagree,Not at all,Disagree,Disagree,Disagree,Neutral,Agree,Disagree,Neutral,Agree,Agree,18–20,Male,Palestine,Pharmacy,Undergraduate
+R0040,139,Yes,Daily,,,,Yes,Yes,Agree,Somewhat,Agree,Strongly agree,,Strongly agree,Strongly agree,Agree,Neutral,Agree,Agree,18–20,Female,Yemen,,Undergraduate
+R0041,81,Yes,Weekly,,Yes,,Yes,Yes,Agree,Completely,Strongly agree,Strongly agree,Strongly agree,Agree,Strongly agree,Neutral,Agree,Agree,Strongly agree,25–29,Female,Palestine,Arts and Sciences,Undergraduate
+R0042,87,Yes,Weekly,Yes,Yes,Yes,,,Strongly agree,Somewhat,Agree,,Neutral,Neutral,Agree,Agree,Strongly agree,Disagree,Disagree,21–24,Male,Sri Lanka,Education,
+R0043,120,Yes,Daily,Yes,,Yes,Yes,,Disagree,A little,Disagree,Disagree,Disagree,Neutral,Disagree,Strongly agree,Agree,Neutral,Agree,18–20,Female,Qatar,Business and Economics,Undergraduate
+R0044,150,Yes,Never,,Yes,Yes,,,Neutral,A little,Agree,,Agree,Strongly agree,Strongly agree,Strongly agree,Agree,Disagree,Disagree,21–24,Female,Bangladesh,Education,Undergraduate
+R0045,515,Yes,Daily,Yes,Yes,,Yes,Yes,Strongly agree,Completely,Strongly agree,Strongly agree,Strongly agree,Neutral,Strongly agree,Strongly agree,Strongly agree,Disagree,Neutral,18–20,Male,,Engineering,Master's
+R0046,111,Yes,Weekly,,,,,Yes,Agree,Mostly,Agree,Strongly agree,Strongly agree,Agree,Strongly agree,Neutral,Agree,Neutral,Agree,18–20,Male,Pakistan,Engineering,Doctoral
+R0047,131,Yes,Weekly,Yes,Yes,Yes,Yes,Yes,Neutral,A little,Strongly agree,Strongly agree,Neutral,Neutral,Disagree,Agree,Agree,Neutral,Neutral,18–20,Male,Egypt,Business and Economics,Undergraduate
+R0048,105,Yes,Never,,,,,,Agree,Somewhat,Neutral,Disagree,Agree,Neutral,Agree,Neutral,Agree,Neutral,Agree,18–20,Female,Qatar,Arts and Sciences,Undergraduate
+R0049,206,Yes,Once,Yes,Yes,Yes,,,Neutral,Somewhat,Agree,Neutral,Strongly agree,Agree,Strongly agree,Strongly agree,Neutral,Agree,Neutral,18–20,Female,India,Business and Economics,Undergraduate
+R0050,111,Yes,Daily,Yes,Yes,,,Yes,Strongly agree,Somewhat,Strongly agree,Agree,Strongly agree,Strongly agree,Agree,,Disagree,Strongly agree,Disagree,25–29,Female,Syria,Medicine,Undergraduate
+R0051,42,Yes,A few times,Yes,,Yes,,,Neutral,Somewhat,Neutral,Neutral,Neutral,Disagree,Disagree,Agree,Agree,Strongly agree,Neutral,25–29,Male,Qatar,Education,Undergraduate
+R0052,114,Yes,Never,Yes,Yes,,,,Agree,Somewhat,Neutral,Neutral,Agree,Neutral,Agree,Disagree,Neutral,Neutral,Neutral,18–20,Male,Syria,Business and Economics,Undergraduate
+R0053,107,Yes,Once,,Yes,Yes,,Yes,Agree,Completely,Agree,Agree,Agree,Agree,Strongly agree,Strongly agree,Strongly agree,Agree,Neutral,18–20,Female,Syria,Education,Undergraduate
+R0054,196,Yes,A few times,Yes,Yes,Yes,Yes,Yes,Neutral,A little,Neutral,Agree,Strongly agree,Strongly agree,Agree,Agree,Agree,Strongly agree,Neutral,25–29,Female,Sudan,Sharia and Islamic Studies,Undergraduate
+R0055,157,Yes,Once,Yes,Yes,Yes,,,Neutral,Somewhat,Disagree,Disagree,Disagree,Neutral,Neutral,Strongly disagree,Disagree,Strongly agree,Agree,21–24,Female,Qatar,Engineering,Undergraduate
+R0056,146,Yes,Weekly,Yes,Yes,Yes,,,Strongly agree,Mostly,Strongly agree,Strongly agree,Strongly agree,Agree,Strongly agree,Disagree,Disagree,Strongly agree,Strongly agree,25–29,Prefer not to say,Egypt,Medicine,Doctoral
+R0057,218,Yes,A few times,,Yes,Yes,,Yes,Neutral,Somewhat,Agree,Neutral,Neutral,Disagree,Disagree,Neutral,Disagree,Agree,Neutral,21–24,Female,Qatar,Business and Economics,Undergraduate
+R0058,116,Yes,Daily,Yes,Yes,Yes,Yes,Yes,Agree,Completely,Neutral,Neutral,Agree,Disagree,,Strongly agree,Agree,Neutral,Neutral,18–20,Male,Sri Lanka,Business and Economics,Master's
+R0059,31,Yes,A few times,,Yes,,Yes,,Neutral,Mostly,Neutral,Neutral,Neutral,Neutral,Disagree,Strongly agree,Neutral,Neutral,Neutral,21–24,Male,Qatar,Health Sciences,Master's
+R0060,70,Yes,Once,Yes,Yes,,Yes,,Strongly agree,Completely,Strongly agree,Strongly agree,Strongly agree,Neutral,Neutral,Neutral,Neutral,Neutral,Strongly agree,18–20,Female,Qatar,Health Sciences,Undergraduate
+R0061,190,Yes,Weekly,Yes,,,,Yes,Agree,A little,Strongly agree,,Agree,Neutral,Agree,Neutral,Disagree,Neutral,Agree,21–24,Male,Egypt,Pharmacy,Undergraduate
+R0062,112,Yes,,Yes,,,Yes,,Neutral,Not at all,Disagree,Neutral,Neutral,Agree,Strongly agree,Neutral,Agree,Agree,Neutral,21–24,Female,Pakistan,Arts and Sciences,Undergraduate
+R0063,106,Yes,Daily,Yes,Yes,Yes,,,Agree,Mostly,Strongly agree,Agree,,Neutral,Strongly agree,,Strongly disagree,Strongly agree,Strongly agree,18–20,Male,Syria,Education,Master's
+R0064,63,Yes,A few times,,Yes,,,Yes,Strongly agree,Somewhat,Agree,Neutral,Agree,Strongly agree,Agree,Agree,Agree,Strongly agree,Agree,18–20,Female,Qatar,Health Sciences,Master's
+R0065,128,Yes,Once,,,,Yes,,Disagree,Not at all,Strongly disagree,Neutral,Strongly disagree,Disagree,Neutral,Agree,Strongly agree,Neutral,Neutral,18–20,Male,Qatar,Arts and Sciences,Undergraduate
+R0066,107,Yes,A few times,Yes,Yes,,,Yes,Disagree,Not at all,Disagree,Neutral,Strongly agree,Neutral,Agree,Neutral,Neutral,Disagree,Neutral,21–24,Female,Yemen,Education,Undergraduate
+R0067,128,Yes,A few times,Yes,Yes,Yes,,,Strongly agree,Completely,Strongly agree,Strongly agree,,Strongly agree,Agree,Disagree,Agree,Agree,Agree,21–24,Male,Pakistan,Engineering,Undergraduate
+R0068,196,Yes,Once,,Yes,,Yes,Yes,,Completely,Strongly agree,Strongly agree,Agree,Agree,Neutral,Neutral,Neutral,Agree,Neutral,21–24,Female,Sudan,Business and Economics,Undergraduate
+R0069,172,Yes,A few times,Yes,,Yes,,Yes,Disagree,Somewhat,Neutral,Disagree,,Agree,Disagree,Neutral,Agree,Agree,Agree,25–29,Female,Syria,Business and Economics,Master's
+R0070,251,Yes,Daily,Yes,Yes,Yes,,Yes,Agree,Somewhat,Agree,Strongly agree,Neutral,Agree,Agree,Agree,Disagree,Strongly agree,Neutral,18–20,Male,India,Arts and Sciences,Undergraduate
+R0071,87,Yes,Weekly,Yes,,Yes,,Yes,Agree,Somewhat,Strongly agree,Agree,Agree,Agree,Neutral,Agree,Strongly agree,Agree,Agree,18–20,Female,Kuwait,Arts and Sciences,Master's
+R0072,132,Yes,Weekly,,Yes,,,Yes,Strongly agree,Completely,Strongly agree,Agree,Strongly disagree,Disagree,,Strongly disagree,Disagree,Neutral,Agree,25–29,Male,Qatar,Arts and Sciences,Master's
+R0073,141,Yes,A few times,,Yes,,Yes,,Agree,Mostly,Agree,Strongly agree,Neutral,Neutral,Neutral,Neutral,Neutral,Agree,Strongly agree,25–29,Female,Sri Lanka,Pharmacy,Undergraduate
+R0074,181,Yes,Once,,,,,Yes,Agree,Mostly,Strongly agree,Agree,Disagree,Agree,Neutral,Disagree,Neutral,Disagree,Agree,18–20,Female,Qatar,Business and Economics,Undergraduate
+R0075,140,Yes,Weekly,Yes,Yes,Yes,,Yes,Disagree,A little,Strongly agree,,Strongly agree,Strongly agree,Agree,Disagree,Disagree,Strongly agree,Strongly agree,18–20,Female,Qatar,Engineering,Undergraduate
+R0076,143,Yes,,,,,,,Neutral,Mostly,Neutral,Agree,Strongly agree,Strongly agree,Agree,Agree,Agree,Agree,Agree,18–20,Female,Bangladesh,Engineering,Master's
+R0077,241,Yes,Weekly,Yes,Yes,Yes,,,Strongly agree,Completely,Strongly agree,Agree,Neutral,Neutral,Disagree,Strongly disagree,Strongly disagree,Neutral,Neutral,18–20,Male,Qatar,Sharia and Islamic Studies,Undergraduate
+R0078,156,Yes,Weekly,Yes,,,Yes,,Agree,A little,Neutral,Agree,Strongly disagree,Strongly disagree,Disagree,Neutral,Agree,Neutral,Disagree,21–24,Female,Philippines,Engineering,Undergraduate
+R0079,125,Yes,Daily,Yes,,Yes,,,Disagree,A little,,Disagree,Strongly agree,Agree,Agree,Neutral,Neutral,Neutral,Disagree,21–24,Female,Egypt,Education,Undergraduate
+R0080,176,Yes,A few times,Yes,,Yes,Yes,,Agree,Completely,Strongly agree,Strongly agree,Neutral,Agree,Strongly agree,Agree,Agree,Agree,Agree,18–20,Female,Pakistan,Sharia and Islamic Studies,Master's
+R0081,134,Yes,Once,Yes,Yes,,,,Strongly agree,Completely,Strongly agree,Agree,Strongly agree,Strongly agree,Neutral,Agree,Neutral,Agree,Strongly agree,21–24,Female,Egypt,Health Sciences,Undergraduate
+R0082,191,Yes,Weekly,Yes,Yes,Yes,,Yes,Neutral,Mostly,Neutral,Agree,Agree,Strongly agree,Agree,Neutral,,Neutral,Strongly agree,21–24,Male,Palestine,Medicine,Master's
+R0083,84,Yes,Daily,Yes,Yes,,Yes,Yes,Strongly agree,Mostly,Strongly agree,Agree,Neutral,Agree,Agree,Strongly agree,Strongly agree,Neutral,Agree,18–20,Female,Qatar,,Undergraduate
+R0084,147,Yes,,,Yes,Yes,,,Strongly agree,Mostly,Neutral,Neutral,Strongly agree,Neutral,Neutral,Agree,Neutral,Agree,Neutral,18–20,Male,Qatar,Sharia and Islamic Studies,Master's
+R0085,165,Yes,A few times,,,,Yes,Yes,Disagree,Somewhat,Disagree,Neutral,Neutral,Neutral,Neutral,Neutral,Strongly agree,Agree,Agree,18–20,Female,Qatar,Engineering,Master's
+R0086,180,Yes,Daily,Yes,Yes,Yes,Yes,,Disagree,Not at all,Neutral,Neutral,Strongly disagree,Strongly disagree,Strongly disagree,Strongly agree,Agree,Agree,Neutral,25–29,Female,Bangladesh,Pharmacy,Undergraduate
+R0087,159,Yes,A few times,,Yes,Yes,,,Agree,Somewhat,Agree,Agree,Neutral,Neutral,Disagree,Neutral,Neutral,Agree,Strongly agree,18–20,Male,Egypt,Business and Economics,Undergraduate
+R0088,139,Yes,Weekly,Yes,Yes,Yes,,Yes,Neutral,Somewhat,Neutral,Neutral,,Strongly agree,Agree,Agree,Agree,Neutral,Disagree,21–24,Male,Pakistan,Health Sciences,
+R0089,84,Yes,Daily,Yes,,Yes,Yes,,Strongly agree,Somewhat,Agree,Strongly agree,Agree,Agree,Neutral,Agree,Neutral,Agree,Neutral,18–20,Male,Jordan,Arts and Sciences,Master's
+R0090,242,Yes,A few times,Yes,Yes,Yes,Yes,Yes,Agree,Mostly,Neutral,Strongly agree,Neutral,Strongly agree,,Strongly agree,Strongly agree,Disagree,Agree,21–24,Male,Iraq,Pharmacy,Undergraduate
+R0091,131,Yes,Daily,,Yes,,,,Strongly agree,Somewhat,Agree,Agree,Agree,Strongly agree,Neutral,Agree,Agree,Disagree,Disagree,21–24,Female,Qatar,Arts and Sciences,Undergraduate
+R0092,76,Yes,A few times,Yes,Yes,Yes,,,Strongly disagree,Somewhat,Strongly disagree,Strongly disagree,Disagree,Disagree,Neutral,Agree,Neutral,Neutral,Agree,,Female,Algeria,Medicine,Undergraduate
+R0093,217,Yes,Once,Yes,,Yes,,,Agree,A little,Agree,Agree,Neutral,Disagree,Disagree,Neutral,Disagree,Agree,Strongly agree,,Female,Tunisia,Business and Economics,Undergraduate
+R0094,135,Yes,Once,Yes,,,Yes,,Strongly agree,,Agree,Strongly agree,Neutral,Agree,Agree,Strongly agree,Agree,Disagree,Disagree,25–29,Female,India,Education,Undergraduate
+R0095,134,Yes,A few times,,Yes,,,,Neutral,Mostly,Strongly agree,Strongly agree,Strongly agree,Agree,Neutral,Agree,Neutral,Neutral,Disagree,40 or older,Female,Pakistan,Education,Master's
+R0096,125,Yes,Weekly,Yes,Yes,Yes,Yes,Yes,Disagree,Not at all,Agree,Neutral,Agree,,Neutral,Agree,Strongly agree,Neutral,Strongly agree,18–20,Female,Syria,Law,Undergraduate
+R0097,148,Yes,A few times,Yes,,Yes,,,Neutral,A little,Agree,Neutral,Agree,Strongly agree,Agree,Disagree,Strongly agree,Neutral,,21–24,Male,,Engineering,Undergraduate
+R0098,122,Yes,Weekly,,Yes,,,Yes,Neutral,Somewhat,Agree,Agree,Agree,Agree,Disagree,Agree,Agree,Neutral,Neutral,21–24,Male,Iraq,Engineering,Master's
+R0099,107,Yes,A few times,Yes,,,Yes,,Disagree,Somewhat,Strongly agree,Strongly agree,Agree,Agree,Neutral,,Neutral,,Neutral,21–24,Male,Qatar,Sharia and Islamic Studies,Master's
+R0100,93,Yes,A few times,,,Yes,,Yes,Strongly disagree,Not at all,Neutral,Disagree,Neutral,Disagree,Strongly agree,Agree,Agree,Neutral,Neutral,18–20,Female,United Kingdom,,Undergraduate
+R0101,134,Yes,A few times,,Yes,Yes,,,Neutral,Mostly,Neutral,Neutral,Neutral,,Agree,Disagree,Disagree,Strongly agree,Agree,21–24,,Syria,Business and Economics,Undergraduate
+R0102,166,Yes,Weekly,Yes,,Yes,,Yes,Strongly agree,Somewhat,Strongly agree,,Strongly agree,Strongly agree,Strongly agree,Neutral,Neutral,Strongly disagree,Disagree,40 or older,Male,Egypt,Health Sciences,Master's
+R0103,92,Yes,,,Yes,Yes,,Yes,Neutral,A little,Disagree,Agree,Agree,Agree,Neutral,Neutral,Strongly disagree,Disagree,Neutral,21–24,Female,Egypt,Business and Economics,Undergraduate
+R0104,212,Yes,A few times,,Yes,,,,Disagree,Not at all,Strongly disagree,Strongly disagree,Agree,Neutral,Disagree,Strongly disagree,Strongly disagree,Neutral,Neutral,21–24,Male,Egypt,Arts and Sciences,Undergraduate
+R0105,150,Yes,Never,,Yes,Yes,Yes,,,Somewhat,Agree,Agree,Neutral,Neutral,Neutral,Agree,Neutral,Neutral,Neutral,18–20,Male,Iran,Education,Undergraduate
+R0106,164,Yes,A few times,Yes,Yes,,,Yes,Agree,A little,,Agree,Strongly agree,Strongly agree,Strongly agree,Disagree,Neutral,Strongly agree,Strongly agree,21–24,Female,India,Arts and Sciences,Master's
+R0107,122,Yes,Once,Yes,Yes,Yes,,Yes,Agree,Mostly,Agree,Agree,Disagree,Disagree,Disagree,Neutral,Disagree,Neutral,Neutral,Prefer not to say,,Qatar,Health Sciences,Undergraduate
+R0108,147,Yes,A few times,Yes,Yes,,Yes,Yes,Disagree,Mostly,Neutral,Disagree,Disagree,Disagree,Neutral,Disagree,Neutral,Neutral,Neutral,21–24,Male,Syria,Pharmacy,Undergraduate
+R0109,268,Yes,Weekly,Yes,,,,Yes,Strongly agree,Completely,Neutral,Strongly agree,Disagree,Neutral,Neutral,Neutral,Neutral,Neutral,Strongly disagree,21–24,Male,Bangladesh,Business and Economics,Undergraduate
+R0110,94,Yes,A few times,Yes,Yes,Yes,,,Neutral,Mostly,Neutral,Disagree,Strongly agree,Strongly agree,Strongly agree,Neutral,Disagree,Agree,Neutral,21–24,Female,Syria,,Undergraduate
+R0111,68,Yes,Weekly,Yes,Yes,,,Yes,Disagree,Not at all,Disagree,Disagree,Strongly agree,Strongly agree,Strongly agree,Strongly agree,Neutral,Neutral,,21–24,Male,India,Engineering,Undergraduate
+R0112,152,Yes,Weekly,Yes,Yes,Yes,Yes,Yes,Neutral,A little,Neutral,Neutral,Neutral,Agree,Disagree,Neutral,Strongly agree,Neutral,Neutral,25–29,Male,Egypt,Arts and Sciences,Undergraduate
+R0113,121,Yes,A few times,,,,,,Neutral,Somewhat,Agree,Neutral,Strongly agree,Agree,Neutral,Strongly agree,Strongly agree,Neutral,Strongly disagree,30–39,Female,Qatar,Law,Undergraduate
+R0114,265,No,,,,,,,,,,,,,,,,,,21–24,Female,Qatar,Business and Economics,Doctoral
+R0115,99,Yes,A few times,,,,,,Strongly agree,,Agree,Neutral,,Neutral,Agree,Strongly agree,Agree,Neutral,Strongly disagree,25–29,Female,Qatar,Education,Master's
+R0116,86,Yes,,,Yes,,,,Disagree,A little,Neutral,Neutral,Neutral,Strongly agree,Strongly agree,Disagree,Disagree,Agree,Agree,18–20,Male,Palestine,Engineering,Undergraduate
+R0117,134,Yes,A few times,Yes,Yes,,Yes,,Disagree,Somewhat,Neutral,Disagree,Neutral,Neutral,Agree,Disagree,Agree,Agree,Neutral,18–20,Male,Egypt,Pharmacy,Undergraduate
+R0118,132,Yes,Daily,Yes,,Yes,,,Neutral,A little,Agree,Agree,Agree,Agree,Agree,Strongly agree,Agree,Neutral,Neutral,18–20,Prefer not to say,Pakistan,Health Sciences,Undergraduate
+R0119,217,Yes,Daily,Yes,Yes,Yes,Yes,Yes,Strongly disagree,A little,Neutral,Disagree,Neutral,Neutral,Neutral,Neutral,Agree,Neutral,Disagree,18–20,Male,Sudan,Arts and Sciences,Master's
+R0120,109,Yes,,,Yes,Yes,Yes,Yes,Strongly agree,Somewhat,Agree,Strongly agree,Disagree,Agree,Strongly agree,Disagree,Agree,Strongly agree,,21–24,Male,Lebanon,,Undergraduate
+R0121,143,Yes,Once,Yes,,,,Yes,Disagree,Somewhat,Neutral,Disagree,Disagree,Strongly disagree,Neutral,Neutral,Neutral,Agree,Neutral,18–20,Male,India,Sharia and Islamic Studies,Undergraduate
+R0122,95,Yes,Daily,Yes,Yes,Yes,Yes,Yes,Agree,Mostly,Neutral,Agree,Neutral,Neutral,Agree,Agree,Agree,Neutral,Strongly disagree,21–24,Male,Qatar,Arts and Sciences,Master's
+R0123,57,Yes,A few times,Yes,Yes,,,Yes,Neutral,Completely,Neutral,Agree,Agree,Strongly agree,Strongly agree,Agree,Strongly agree,Neutral,Disagree,21–24,Female,Jordan,Business and Economics,Undergraduate
+R0124,90,Yes,Weekly,,Yes,Yes,,,Neutral,Not at all,Disagree,Strongly disagree,Strongly agree,Strongly agree,Strongly agree,Strongly disagree,Disagree,Agree,Strongly agree,18–20,Male,India,Engineering,Undergraduate
+R0125,157,Yes,A few times,,Yes,Yes,,,Agree,A little,Agree,Neutral,Disagree,Strongly disagree,Disagree,Strongly agree,Agree,Neutral,Neutral,18–20,Female,Saudi Arabia,Sharia and Islamic Studies,Undergraduate
+R0126,104,Yes,Daily,Yes,Yes,Yes,Yes,Yes,Agree,Somewhat,,,Agree,Agree,Disagree,Strongly agree,Strongly agree,Neutral,Neutral,18–20,Female,Tunisia,Health Sciences,Undergraduate
+R0127,152,Yes,A few times,,,Yes,Yes,Yes,Strongly agree,,Agree,Strongly agree,Strongly agree,Strongly agree,Agree,Strongly agree,Neutral,Agree,Agree,21–24,Male,Qatar,Pharmacy,Undergraduate
+R0128,117,Yes,A few times,,,,Yes,,Disagree,A little,Disagree,Strongly disagree,Neutral,Neutral,Disagree,Agree,Agree,Agree,Strongly agree,21–24,Male,Egypt,Business and Economics,Undergraduate
+R0129,129,Yes,A few times,,Yes,,,,Agree,A little,Agree,Agree,Strongly agree,Agree,Agree,Strongly agree,Strongly agree,Disagree,Agree,18–20,,Tunisia,Health Sciences,Undergraduate
+R0130,273,Yes,Weekly,Yes,,,Yes,Yes,Neutral,A little,Strongly disagree,Neutral,Agree,Disagree,Agree,Agree,Strongly agree,Agree,,40 or older,Female,Qatar,Education,Master's
+R0131,237,Yes,A few times,Yes,,Yes,Yes,,Neutral,Somewhat,Neutral,Neutral,Disagree,Disagree,Disagree,Neutral,Neutral,Disagree,Disagree,25–29,Male,Pakistan,Engineering,Master's
+R0132,110,Yes,Daily,Yes,Yes,Yes,Yes,Yes,Neutral,A little,Disagree,Neutral,Strongly agree,Agree,Neutral,Strongly agree,Neutral,Neutral,Neutral,18–20,Female,Yemen,Engineering,Undergraduate
+R0133,120,Yes,Once,Yes,,Yes,,Yes,Neutral,Mostly,Neutral,Neutral,Agree,Neutral,Agree,Agree,Neutral,Neutral,Neutral,21–24,Male,Jordan,Engineering,Undergraduate
+R0134,111,Yes,Weekly,Yes,,Yes,,,Strongly agree,A little,Strongly agree,Strongly agree,Strongly agree,Strongly agree,Strongly agree,Strongly agree,Strongly agree,Strongly agree,Strongly agree,30–39,Female,Qatar,Sharia and Islamic Studies,Undergraduate
+R0135,214,Yes,A few times,Yes,Yes,Yes,,,Strongly agree,Completely,Strongly agree,Agree,Strongly agree,Strongly agree,Strongly agree,Disagree,Agree,Strongly agree,Agree,18–20,Female,Egypt,Arts and Sciences,Undergraduate
+R0136,125,Yes,Daily,Yes,Yes,Yes,Yes,,Agree,Somewhat,Neutral,,Agree,Disagree,Neutral,Disagree,Neutral,Agree,Strongly agree,21–24,Female,,Arts and Sciences,Doctoral
+R0137,99,Yes,,,,,Yes,Yes,Agree,Not at all,Neutral,Agree,,Disagree,Neutral,Neutral,Neutral,Strongly agree,Neutral,18–20,Female,Qatar,Medicine,Undergraduate
+R0138,139,Yes,Never,,,,Yes,,Disagree,A little,Strongly disagree,Disagree,Agree,Agree,Neutral,Agree,Agree,Disagree,Disagree,21–24,Prefer not to say,Jordan,Education,Undergraduate
+R0139,128,Yes,Daily,,,Yes,Yes,Yes,Strongly agree,Mostly,Agree,Strongly agree,Agree,Strongly agree,Strongly agree,Strongly agree,Agree,Agree,Neutral,18–20,Male,,Business and Economics,Master's
+R0140,14,Yes,Never,,Yes,Yes,,,Neutral,Completely,Agree,Disagree,Disagree,Neutral,Neutral,Neutral,Agree,Neutral,Neutral,18–20,Male,Sri Lanka,Business and Economics,Undergraduate
+R0141,88,Yes,Never,,,,Yes,,Agree,Mostly,Agree,Agree,,Neutral,Agree,Neutral,Neutral,Neutral,Agree,21–24,Female,Yemen,Business and Economics,Undergraduate
+R0142,51,Yes,Weekly,,Yes,,,Yes,Neutral,Not at all,Agree,Neutral,Neutral,Neutral,Neutral,Strongly disagree,Disagree,Agree,Strongly agree,40 or older,Male,United Arab Emirates,Medicine,Undergraduate
+R0143,83,Yes,Never,Yes,,,,Yes,Agree,A little,Disagree,Neutral,Neutral,Disagree,Agree,Neutral,Strongly agree,Disagree,Agree,21–24,,Syria,Business and Economics,Undergraduate
+R0144,203,Yes,A few times,Yes,,,Yes,Yes,Strongly disagree,Somewhat,Neutral,Neutral,Agree,Agree,Neutral,Strongly agree,,Agree,Agree,21–24,Male,Egypt,Law,Undergraduate
+R0145,133,Yes,Never,Yes,Yes,,,,Strongly agree,Not at all,Neutral,Disagree,Neutral,Neutral,Neutral,Strongly agree,Agree,Neutral,,18–20,Female,Jordan,Health Sciences,Undergraduate
+R0146,186,Yes,Weekly,Yes,Yes,,,,Neutral,A little,Neutral,Disagree,Agree,Agree,Strongly agree,Strongly agree,Strongly agree,Strongly disagree,Strongly disagree,21–24,Male,Syria,Education,Undergraduate
+R0147,233,Yes,A few times,Yes,,Yes,,Yes,Neutral,Mostly,Strongly agree,Neutral,Neutral,Strongly agree,Neutral,Disagree,Disagree,Neutral,Disagree,21–24,Female,,Engineering,Undergraduate
+R0148,119,Yes,Daily,Yes,Yes,Yes,,Yes,Strongly agree,Completely,Strongly agree,Strongly agree,Strongly agree,Strongly agree,Strongly agree,Strongly agree,Agree,Agree,Agree,18–20,Male,Qatar,Engineering,Doctoral
+R0149,101,Yes,A few times,,Yes,Yes,,Yes,Disagree,Not at all,Disagree,Strongly disagree,,Strongly disagree,Neutral,Agree,Agree,Disagree,Neutral,18–20,Male,Jordan,Arts and Sciences,Undergraduate
+R0150,138,Yes,A few times,Yes,,,Yes,,Agree,Somewhat,Strongly agree,Neutral,Neutral,Neutral,,Neutral,Neutral,Strongly agree,Agree,18–20,Female,Pakistan,Sharia and Islamic Studies,Undergraduate
+R0151,183,Yes,Weekly,Yes,,Yes,Yes,Yes,Strongly agree,Completely,Strongly agree,Strongly agree,Strongly agree,Strongly agree,Strongly agree,Agree,Neutral,Neutral,,21–24,Male,Palestine,Health Sciences,Undergraduate
+R0152,101,Yes,Weekly,,Yes,Yes,,,,Completely,Neutral,Disagree,Agree,Strongly agree,Strongly agree,Disagree,Disagree,Neutral,Neutral,18–20,Female,Egypt,Arts and Sciences,Master's
+R0153,33,Yes,A few times,Yes,Yes,Yes,,,Neutral,Not at all,Disagree,Disagree,Neutral,Disagree,,,Strongly agree,Strongly disagree,Disagree,21–24,Male,Pakistan,Education,Undergraduate
+R0154,151,Yes,A few times,Yes,,Yes,,Yes,Neutral,Not at all,Neutral,Disagree,Strongly agree,Strongly agree,Strongly agree,,,Agree,Agree,21–24,Female,,Law,Undergraduate
+R0155,190,Yes,,,Yes,,Yes,,Disagree,A little,Strongly agree,Disagree,Disagree,Neutral,Neutral,Neutral,Neutral,Agree,Agree,18–20,Male,Morocco,Sharia and Islamic Studies,Undergraduate
+R0156,18,Yes,Daily,Yes,Yes,Yes,Yes,Yes,Neutral,Mostly,Neutral,Neutral,Neutral,Neutral,Neutral,Disagree,Agree,Neutral,Neutral,21–24,Female,Iran,Education,Undergraduate
+R0157,72,Yes,A few times,Yes,,Yes,,Yes,,Not at all,Neutral,Neutral,Strongly agree,Agree,Agree,Strongly agree,,Agree,Agree,21–24,Female,Qatar,Business and Economics,Undergraduate
+R0158,141,Yes,Daily,Yes,Yes,Yes,Yes,,Neutral,A little,Agree,Neutral,Agree,Agree,Strongly agree,Agree,Strongly agree,Disagree,Neutral,21–24,Female,Iran,Health Sciences,Undergraduate
+R0159,23,Yes,A few times,,Yes,,,Yes,Neutral,Mostly,Neutral,Neutral,Disagree,Neutral,Neutral,Neutral,Neutral,Neutral,Neutral,21–24,Male,Jordan,Business and Economics,Undergraduate
+R0160,167,Yes,Weekly,Yes,Yes,,,,Disagree,Mostly,Disagree,Neutral,Disagree,Neutral,Neutral,Strongly agree,Strongly agree,Disagree,Disagree,21–24,Female,Yemen,Pharmacy,Undergraduate
+R0161,151,Yes,Once,,,,,Yes,Disagree,Not at all,Disagree,Strongly disagree,Strongly agree,Strongly agree,Agree,,Neutral,Agree,Agree,21–24,Female,India,Medicine,Undergraduate
+R0162,195,Yes,A few times,,Yes,Yes,,Yes,Agree,Somewhat,Strongly agree,Neutral,Neutral,Disagree,Neutral,Strongly disagree,Agree,Neutral,Agree,30–39,Male,Egypt,Sharia and Islamic Studies,Master's
+R0163,121,Yes,A few times,,,Yes,,,Agree,,Strongly agree,Agree,Strongly agree,Strongly agree,Strongly agree,Disagree,Neutral,Strongly agree,Strongly agree,21–24,Female,Qatar,Pharmacy,Doctoral
+R0164,153,Yes,Never,Yes,,Yes,,,Strongly agree,Mostly,Strongly agree,Strongly agree,Strongly agree,Agree,Strongly agree,Strongly agree,Strongly agree,Disagree,Disagree,21–24,Female,India,Health Sciences,Undergraduate
+R0165,108,Yes,Once,Yes,Yes,Yes,,Yes,Disagree,Not at all,Strongly disagree,Disagree,Disagree,Neutral,Disagree,Agree,Strongly agree,,Neutral,21–24,Female,Qatar,Sharia and Islamic Studies,Undergraduate
+R0166,180,Yes,A few times,,,,,Yes,Strongly agree,Mostly,Strongly agree,,Agree,Strongly agree,Strongly agree,Neutral,Disagree,Strongly agree,Strongly agree,21–24,Female,Qatar,Arts and Sciences,Undergraduate
+R0167,231,Yes,,,,,,,Disagree,A little,Strongly disagree,Disagree,Strongly agree,Strongly agree,Strongly agree,Agree,Neutral,Disagree,Strongly disagree,18–20,Female,Qatar,Arts and Sciences,Undergraduate
+R0168,129,Yes,A few times,,,Yes,,Yes,Neutral,Somewhat,Agree,,Strongly agree,Strongly agree,Strongly agree,Neutral,Neutral,Neutral,Disagree,21–24,Female,Qatar,Health Sciences,Undergraduate
+R0169,264,Yes,Weekly,,,Yes,,Yes,Agree,,Disagree,Agree,Agree,Agree,Agree,Strongly disagree,Strongly disagree,Strongly agree,Agree,25–29,Female,Qatar,Arts and Sciences,Master's
+R0170,96,Yes,Weekly,Yes,,Yes,Yes,Yes,Strongly disagree,Not at all,Neutral,Disagree,Neutral,Neutral,Disagree,Strongly disagree,Disagree,Agree,Agree,21–24,Female,Jordan,Business and Economics,Undergraduate
+R0171,90,Yes,Daily,Yes,,Yes,Yes,Yes,Agree,Mostly,Agree,,Strongly agree,Strongly agree,Strongly agree,Neutral,Neutral,Agree,Neutral,18–20,,Bangladesh,Medicine,Undergraduate
+R0172,52,Yes,Weekly,Yes,Yes,Yes,Yes,,Strongly agree,Somewhat,Strongly agree,Strongly agree,Agree,Agree,Agree,Neutral,Neutral,Disagree,Strongly agree,30–39,Female,Tunisia,Business and Economics,Doctoral
+R0173,112,Yes,A few times,,,,,Yes,Neutral,Mostly,Neutral,Agree,,Strongly agree,Neutral,Strongly agree,Strongly agree,Disagree,Disagree,18–20,Male,Qatar,Pharmacy,Doctoral
+R0174,125,Yes,Once,Yes,Yes,,,,Neutral,Somewhat,Agree,Agree,Strongly disagree,Strongly disagree,Disagree,Strongly agree,Strongly agree,Disagree,Neutral,21–24,Male,Egypt,Business and Economics,Undergraduate
+R0175,173,Yes,,Yes,Yes,Yes,,Yes,Disagree,,,Neutral,Disagree,Agree,Strongly agree,Agree,Neutral,Strongly disagree,Disagree,18–20,Male,Yemen,Arts and Sciences,Undergraduate
+R0176,130,Yes,Never,Yes,,,,,Disagree,Somewhat,Disagree,Disagree,Neutral,Neutral,Strongly agree,Agree,Neutral,Neutral,Agree,21–24,Male,Qatar,Education,Undergraduate
+R0177,72,Yes,Daily,Yes,Yes,Yes,,Yes,Neutral,Not at all,Neutral,Disagree,Agree,Agree,Neutral,Disagree,Neutral,Strongly agree,Agree,18–20,Female,United Arab Emirates,Education,Undergraduate
+R0178,89,Yes,Weekly,,,,,,Neutral,Mostly,Agree,Agree,Strongly agree,,Strongly agree,Neutral,Agree,Agree,Agree,18–20,Female,Qatar,Arts and Sciences,Undergraduate
+R0179,113,Yes,Daily,Yes,Yes,Yes,Yes,Yes,Neutral,Mostly,Neutral,Strongly agree,Neutral,Strongly disagree,Strongly disagree,Strongly agree,Agree,Disagree,Disagree,18–20,Female,India,Sharia and Islamic Studies,Undergraduate
+R0180,61,Yes,,Yes,Yes,Yes,,,Agree,Completely,Agree,Agree,Neutral,Agree,Neutral,Agree,Agree,Strongly disagree,Neutral,21–24,Male,Sudan,Engineering,Undergraduate
+R0181,177,Yes,Daily,Yes,,Yes,,,Disagree,A little,Strongly disagree,Strongly disagree,Neutral,Strongly agree,Strongly agree,Agree,Agree,Neutral,Strongly disagree,21–24,Female,Oman,Business and Economics,Undergraduate
+R0182,183,Yes,Once,,,,,,Neutral,A little,Disagree,Disagree,Disagree,Strongly disagree,Neutral,Neutral,Agree,Agree,Strongly agree,21–24,Male,Jordan,Education,Undergraduate
+R0183,119,Yes,Never,,,Yes,,,Disagree,A little,Strongly disagree,Disagree,Strongly agree,Strongly agree,Strongly agree,Neutral,Neutral,Neutral,Disagree,21–24,Female,Bahrain,Pharmacy,Undergraduate
+R0184,100,Yes,Daily,Yes,Yes,Yes,,Yes,Agree,A little,Agree,Agree,Strongly agree,Strongly agree,Agree,Neutral,Disagree,Strongly agree,Strongly agree,21–24,Female,Pakistan,Engineering,Master's
+R0185,236,Yes,Never,,Yes,Yes,,,Disagree,Not at all,Agree,Neutral,Disagree,Neutral,Neutral,Agree,Agree,Neutral,Agree,40 or older,Female,Philippines,Business and Economics,Undergraduate
+R0186,162,Yes,A few times,Yes,Yes,,Yes,,Neutral,Not at all,Agree,Neutral,Strongly disagree,Disagree,,Agree,Neutral,Disagree,Neutral,18–20,Female,Bangladesh,Sharia and Islamic Studies,Undergraduate
+R0187,105,Yes,Daily,Yes,Yes,,Yes,Yes,Neutral,Not at all,Neutral,Neutral,Neutral,Disagree,Neutral,Strongly agree,Strongly agree,Agree,Neutral,21–24,,Qatar,,Undergraduate
+R0188,201,Yes,A few times,Yes,,Yes,Yes,Yes,Agree,,Strongly agree,Strongly agree,Disagree,Neutral,Disagree,Neutral,Agree,Disagree,Neutral,18–20,Female,United Kingdom,Sharia and Islamic Studies,Master's
+R0189,120,Yes,Weekly,Yes,,,Yes,Yes,Agree,Completely,Agree,,Strongly agree,Disagree,Neutral,Strongly disagree,Disagree,Neutral,Agree,21–24,Female,Iran,Arts and Sciences,Master's
+R0190,152,Yes,,Yes,Yes,Yes,,Yes,Neutral,Somewhat,Agree,Agree,Neutral,Agree,Neutral,Strongly agree,Agree,Strongly disagree,Disagree,21–24,Female,Qatar,Arts and Sciences,Doctoral
+R0191,94,Yes,Daily,Yes,,Yes,,,Strongly agree,Completely,Agree,,Neutral,Strongly disagree,Strongly disagree,Agree,Neutral,Strongly disagree,,21–24,Female,Qatar,Sharia and Islamic Studies,Undergraduate
+R0192,110,Yes,Never,,Yes,Yes,,,Agree,Completely,Neutral,Agree,Agree,Strongly agree,Agree,Disagree,Agree,Strongly agree,Agree,18–20,Female,Palestine,Engineering,Undergraduate
+R0193,108,Yes,Once,Yes,,Yes,,,,Completely,Strongly agree,Agree,Neutral,Neutral,Neutral,Neutral,Disagree,Disagree,Disagree,18–20,Male,Iran,Sharia and Islamic Studies,Undergraduate
+R0194,137,Yes,A few times,Yes,,,,,Disagree,Not at all,Disagree,Strongly disagree,Agree,Agree,Strongly agree,Disagree,Neutral,Agree,Strongly agree,18–20,Female,Bangladesh,Engineering,Doctoral
+R0195,148,Yes,Weekly,,,Yes,Yes,Yes,Neutral,A little,Strongly disagree,Strongly disagree,Disagree,Disagree,Strongly disagree,Strongly agree,Neutral,Strongly disagree,Disagree,40 or older,Female,Tunisia,Sharia and Islamic Studies,Undergraduate
+R0196,161,Yes,Daily,Yes,,Yes,,,Neutral,Completely,Agree,Strongly agree,Neutral,Agree,Agree,Agree,Neutral,Strongly agree,Agree,21–24,Male,Jordan,Arts and Sciences,Undergraduate
+R0197,98,Yes,,,,,,Yes,Strongly agree,Somewhat,Agree,Strongly agree,Neutral,Neutral,Neutral,Neutral,Strongly agree,Agree,Neutral,21–24,Male,Saudi Arabia,Sharia and Islamic Studies,Master's
+R0198,165,Yes,Once,,,,,Yes,Neutral,Somewhat,Agree,Agree,Disagree,Strongly disagree,Strongly disagree,Neutral,Strongly agree,Strongly agree,Neutral,18–20,Female,Egypt,Education,Undergraduate
+R0199,81,Yes,A few times,,Yes,,,,Agree,Somewhat,Agree,,Agree,Agree,Agree,Neutral,Agree,Agree,Agree,21–24,Male,Qatar,Arts and Sciences,Undergraduate
+R0200,114,Yes,,,,Yes,,,Neutral,Mostly,Agree,Neutral,Agree,Neutral,,Neutral,Strongly disagree,Neutral,Agree,18–20,Female,Pakistan,Sharia and Islamic Studies,Undergraduate
+R0201,106,Yes,A few times,,,Yes,,,Disagree,A little,Disagree,Disagree,Agree,Neutral,Agree,Neutral,Neutral,Neutral,Neutral,18–20,Female,Qatar,Arts and Sciences,Undergraduate
+R0202,157,Yes,Weekly,Yes,Yes,Yes,,Yes,,Not at all,Neutral,Agree,Neutral,Neutral,Agree,Neutral,Strongly agree,Neutral,Disagree,25–29,Male,Pakistan,Business and Economics,Master's
+R0203,110,Yes,,,Yes,Yes,,Yes,Neutral,Completely,Neutral,Disagree,Disagree,Disagree,Neutral,Disagree,Neutral,Neutral,Agree,18–20,Male,Qatar,Arts and Sciences,Undergraduate
+R0204,195,Yes,A few times,,Yes,Yes,Yes,Yes,Neutral,Somewhat,Neutral,Neutral,Neutral,Agree,Neutral,Disagree,Strongly disagree,Neutral,Disagree,18–20,Male,Bangladesh,Arts and Sciences,Master's
+R0205,71,Yes,Never,,,Yes,,Yes,Strongly agree,Mostly,Agree,Strongly agree,Strongly agree,Strongly agree,Agree,Agree,Strongly agree,Disagree,Neutral,21–24,Male,Yemen,Engineering,Undergraduate
+R0206,138,Yes,Daily,Yes,Yes,Yes,Yes,,Strongly agree,Mostly,Agree,Agree,,Strongly agree,Strongly agree,Neutral,Neutral,Neutral,Agree,18–20,Male,Morocco,Arts and Sciences,Undergraduate
+R0207,86,Yes,A few times,Yes,Yes,Yes,,Yes,Disagree,Not at all,Disagree,Disagree,Neutral,,Neutral,Strongly agree,Strongly agree,Disagree,Agree,21–24,Female,Qatar,Engineering,Undergraduate
+R0208,143,Yes,Weekly,Yes,,Yes,,Yes,Agree,Completely,Agree,Neutral,Strongly agree,Strongly agree,Strongly agree,Disagree,Neutral,Agree,Neutral,21–24,Female,India,Engineering,Doctoral
+R0209,185,Yes,Once,Yes,Yes,,,,Disagree,A little,Disagree,Strongly disagree,Agree,Agree,Neutral,Disagree,Agree,Agree,Strongly agree,18–20,Female,Qatar,Arts and Sciences,Undergraduate
+R0210,82,Yes,Once,Yes,Yes,,,Yes,Neutral,A little,Disagree,Disagree,Agree,Neutral,Neutral,,Neutral,Strongly agree,Strongly agree,21–24,Female,Pakistan,Health Sciences,Undergraduate
+R0211,68,Yes,Daily,Yes,Yes,Yes,Yes,,Agree,Somewhat,Neutral,Agree,Neutral,Disagree,Neutral,Agree,Neutral,Disagree,Neutral,18–20,Male,Qatar,Arts and Sciences,Undergraduate
+R0212,105,Yes,Daily,,Yes,,Yes,Yes,Strongly agree,Completely,Agree,Agree,Agree,Strongly agree,Strongly agree,Disagree,Agree,Agree,Strongly agree,21–24,Female,Oman,Arts and Sciences,Undergraduate
+R0213,146,Yes,Never,Yes,,,,Yes,Agree,Somewhat,Agree,Neutral,Agree,Neutral,Disagree,Agree,,,Disagree,18–20,Female,Lebanon,,Undergraduate
+R0214,77,Yes,Daily,Yes,Yes,Yes,,Yes,Strongly agree,Completely,Strongly agree,Agree,Strongly agree,Strongly agree,Strongly agree,Agree,Agree,Neutral,,18–20,Female,Syria,Engineering,Master's
+R0215,66,Yes,Never,,,,,,Disagree,A little,Disagree,Neutral,Agree,Strongly agree,Agree,Agree,Agree,Strongly agree,Agree,21–24,Female,United Kingdom,Health Sciences,Undergraduate
+R0216,127,Yes,A few times,Yes,Yes,,Yes,,Neutral,Mostly,Agree,Neutral,Strongly agree,Agree,Agree,,Neutral,Neutral,Neutral,21–24,Female,Egypt,Arts and Sciences,Undergraduate
+R0217,133,Yes,Daily,,Yes,,Yes,Yes,Neutral,Somewhat,Agree,Neutral,Agree,Agree,Neutral,Strongly agree,Neutral,Disagree,Agree,40 or older,Male,Qatar,Health Sciences,Master's
+R0218,131,Yes,Never,,,,,,Strongly disagree,Somewhat,Neutral,Neutral,Strongly agree,Neutral,Agree,Strongly disagree,Strongly disagree,Agree,Agree,40 or older,Male,Qatar,Business and Economics,Undergraduate
+R0219,112,Yes,A few times,Yes,Yes,Yes,Yes,Yes,Strongly agree,Mostly,Neutral,Agree,Neutral,Agree,Strongly agree,Neutral,Neutral,Neutral,Disagree,18–20,Female,India,Business and Economics,Undergraduate
+R0220,150,Yes,Daily,Yes,Yes,,Yes,Yes,Agree,A little,Neutral,Agree,Disagree,Agree,Strongly disagree,Disagree,Neutral,Neutral,Strongly agree,18–20,Female,Jordan,Arts and Sciences,Undergraduate
+R0221,76,Yes,Never,Yes,,,,,Agree,Completely,Strongly agree,Strongly agree,Agree,Strongly agree,Strongly agree,Neutral,Neutral,Agree,Neutral,21–24,Male,Syria,Engineering,Undergraduate
+R0222,449,Yes,A few times,,,Yes,Yes,Yes,Strongly agree,Completely,Agree,Agree,Strongly agree,Strongly agree,Neutral,Agree,Strongly agree,Neutral,Disagree,18–20,Female,Algeria,Arts and Sciences,Master's
+R0223,117,Yes,A few times,Yes,,Yes,Yes,Yes,Agree,Completely,Agree,Disagree,Neutral,,Neutral,,Neutral,Strongly agree,Strongly agree,18–20,Male,Pakistan,Engineering,Master's
+R0224,137,Yes,Once,Yes,,,,,Agree,Not at all,Agree,Agree,Agree,Agree,Agree,Neutral,Agree,Neutral,Neutral,21–24,Male,Lebanon,Engineering,Undergraduate
+R0225,118,Yes,A few times,Yes,Yes,Yes,,Yes,Agree,Mostly,Agree,Agree,Agree,Agree,Neutral,Agree,Neutral,Neutral,Agree,40 or older,Male,Lebanon,Business and Economics,Master's
+R0226,105,Yes,Once,,,,,,Strongly agree,Completely,Strongly agree,Strongly agree,Disagree,Strongly disagree,Strongly disagree,Neutral,Neutral,Neutral,Neutral,18–20,Female,Palestine,Arts and Sciences,Master's
+R0227,228,Yes,Weekly,Yes,,,,Yes,Agree,Somewhat,Agree,Agree,Disagree,Disagree,Disagree,Strongly disagree,Strongly disagree,Neutral,Neutral,21–24,Female,Qatar,Law,Undergraduate
+R0228,75,Yes,Daily,,Yes,,,,Agree,Not at all,Agree,Neutral,Disagree,Disagree,Disagree,Neutral,Strongly agree,Neutral,Neutral,,Female,Bangladesh,Sharia and Islamic Studies,Undergraduate
+R0229,178,Yes,Weekly,Yes,Yes,,Yes,Yes,Disagree,Somewhat,Neutral,Neutral,Agree,Neutral,Disagree,Agree,Neutral,Strongly agree,Agree,25–29,Female,Algeria,Engineering,Master's
+R0230,168,Yes,Daily,Yes,,Yes,,Yes,Neutral,Completely,Agree,Agree,Strongly agree,Strongly agree,Strongly agree,Strongly agree,Strongly agree,Neutral,Disagree,18–20,Female,Pakistan,Education,Undergraduate
+R0231,68,Yes,Daily,Yes,Yes,,,,Disagree,Not at all,Disagree,,Agree,Agree,Agree,Strongly agree,Strongly agree,Strongly agree,Strongly agree,21–24,Male,Sudan,Engineering,Undergraduate
+R0232,89,Yes,Weekly,Yes,Yes,Yes,Yes,,,Somewhat,Neutral,Neutral,Agree,Agree,Strongly agree,Agree,Neutral,Agree,Agree,25–29,Female,Lebanon,Health Sciences,Undergraduate
+R0233,172,Yes,Weekly,,,,,Yes,Agree,Somewhat,Neutral,Neutral,Agree,Neutral,Neutral,Neutral,Neutral,Agree,Disagree,18–20,Male,Jordan,Education,Undergraduate
+R0234,84,Yes,Weekly,Yes,Yes,,,,Agree,Mostly,Disagree,Agree,Neutral,Strongly agree,Disagree,Strongly agree,Agree,Neutral,Agree,21–24,Female,Qatar,Education,Undergraduate
+R0235,143,Yes,A few times,,,,,Yes,Agree,Completely,Agree,Agree,Strongly disagree,Strongly disagree,Strongly disagree,Strongly agree,Agree,Strongly disagree,Disagree,30–39,Male,Jordan,Law,Undergraduate
+R0236,153,Yes,Daily,Yes,,Yes,Yes,Yes,Strongly agree,A little,Strongly agree,Neutral,Strongly disagree,Neutral,Strongly disagree,,,Strongly agree,Agree,25–29,Male,India,Law,Master's
+R0237,103,Yes,A few times,Yes,Yes,Yes,Yes,,Disagree,Mostly,Agree,Agree,Strongly agree,Neutral,Strongly agree,Strongly agree,Strongly agree,Strongly agree,Strongly agree,21–24,Female,Qatar,Arts and Sciences,Undergraduate
+R0238,113,Yes,A few times,Yes,,Yes,,,Disagree,Not at all,,Strongly disagree,Agree,Neutral,Neutral,Neutral,Agree,Agree,Neutral,21–24,Male,India,Business and Economics,Undergraduate
+R0239,83,Yes,Weekly,Yes,,,,Yes,Strongly agree,Somewhat,Agree,Agree,Strongly agree,Agree,Disagree,Neutral,Agree,Agree,Agree,18–20,Male,Pakistan,Arts and Sciences,
+R0240,222,Yes,Daily,Yes,,Yes,Yes,Yes,Agree,Somewhat,Strongly agree,Strongly agree,Strongly agree,Strongly agree,Strongly agree,Neutral,Neutral,Neutral,Strongly agree,21–24,Male,Morocco,Health Sciences,Undergraduate

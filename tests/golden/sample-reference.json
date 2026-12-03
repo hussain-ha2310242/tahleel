@@ -1,0 +1,480 @@
+{
+ "generator": "tests/golden/make_sample_reference.py",
+ "statsmodels": "0.15.0",
+ "note": "n per group (two-group modules) or per pair/person (one-group modules). Two-sided unless tails is 'one'.",
+ "cases": [
+  {
+   "id": "R1_d0.2_p0.8",
+   "module": "size_two_means",
+   "input": {
+    "d": 0.2
+   },
+   "alpha": 0.05,
+   "power": 0.8,
+   "tails": "two",
+   "ratio": 1.0,
+   "expect": {
+    "groups": [
+     394,
+     394
+    ]
+   },
+   "sm": {
+    "powerAtN": 0.8005931284024347,
+    "powerAtNminus1": 0.7995942411619142
+   }
+  },
+  {
+   "id": "R2_d0.5_p0.8",
+   "module": "size_two_means",
+   "input": {
+    "d": 0.5
+   },
+   "alpha": 0.05,
+   "power": 0.8,
+   "tails": "two",
+   "ratio": 1.0,
+   "expect": {
+    "groups": [
+     64,
+     64
+    ]
+   },
+   "sm": {
+    "powerAtN": 0.8014595579222542,
+    "powerAtNminus1": 0.7951683381233381
+   }
+  },
+  {
+   "id": "R3_d0.8_p0.8",
+   "module": "size_two_means",
+   "input": {
+    "d": 0.8
+   },
+   "alpha": 0.05,
+   "power": 0.8,
+   "tails": "two",
+   "ratio": 1.0,
+   "expect": {
+    "groups": [
+     26,
+     26
+    ]
+   },
+   "sm": {
+    "powerAtN": 0.8074866151465275,
+    "powerAtNminus1": 0.7914512899851559
+   }
+  },
+  {
+   "id": "R4_d0.5_p0.9",
+   "module": "size_two_means",
+   "input": {
+    "d": 0.5,
+    "power": 0.9
+   },
+   "alpha": 0.05,
+   "power": 0.9,
+   "tails": "two",
+   "ratio": 1.0,
+   "expect": {
+    "groups": [
+     86,
+     86
+    ]
+   },
+   "sm": {
+    "powerAtN": 0.9032299799904954,
+    "powerAtNminus1": 0.899894079417806
+   }
+  },
+  {
+   "id": "R7_mean3_sd8",
+   "module": "size_two_means",
+   "input": {
+    "meanDiff": 3,
+    "sd": 8
+   },
+   "alpha": 0.05,
+   "power": 0.8,
+   "tails": "two",
+   "ratio": 1.0,
+   "expect": {
+    "groups": [
+     113,
+     113
+    ]
+   },
+   "sm": {
+    "powerAtN": 0.8014126429053259,
+    "powerAtNminus1": 0.7978942031791586
+   }
+  },
+  {
+   "id": "two_d0.5_ratio2",
+   "module": "size_two_means",
+   "input": {
+    "d": 0.5,
+    "ratio": 2
+   },
+   "alpha": 0.05,
+   "power": 0.8,
+   "tails": "two",
+   "ratio": 2.0,
+   "expect": {
+    "groups": [
+     48,
+     96
+    ]
+   },
+   "sm": {
+    "powerAtN": 0.8021395496677513,
+    "powerAtNminus1": 0.7937386745856175
+   }
+  },
+  {
+   "id": "two_d0.5_ratio1over3",
+   "module": "size_two_means",
+   "input": {
+    "d": 0.5,
+    "ratio": 0.3333333333333333
+   },
+   "alpha": 0.05,
+   "power": 0.8,
+   "tails": "two",
+   "ratio": 0.3333333333333333,
+   "expect": {
+    "groups": [
+     127,
+     43
+    ]
+   },
+   "sm": {
+    "powerAtN": 0.8044668220065193,
+    "powerAtNminus1": 0.7967341429950984
+   }
+  },
+  {
+   "id": "two_d0.35_one_tailed",
+   "module": "size_two_means",
+   "input": {
+    "d": 0.35,
+    "tails": "one"
+   },
+   "alpha": 0.05,
+   "power": 0.8,
+   "tails": "one",
+   "ratio": 1.0,
+   "expect": {
+    "groups": [
+     102,
+     102
+    ]
+   },
+   "sm": {
+    "powerAtN": 0.801296594217137,
+    "powerAtNminus1": 0.7978416868637477
+   }
+  },
+  {
+   "id": "two_d0.3_alpha0.01",
+   "module": "size_two_means",
+   "input": {
+    "d": 0.3,
+    "alpha": 0.01
+   },
+   "alpha": 0.01,
+   "power": 0.8,
+   "tails": "two",
+   "ratio": 1.0,
+   "expect": {
+    "groups": [
+     262,
+     262
+    ]
+   },
+   "sm": {
+    "powerAtN": 0.8014772819975386,
+    "powerAtNminus1": 0.7996382138269446
+   }
+  },
+  {
+   "id": "two_d0.3_alpha0.10",
+   "module": "size_two_means",
+   "input": {
+    "d": 0.3,
+    "alpha": 0.1
+   },
+   "alpha": 0.1,
+   "power": 0.8,
+   "tails": "two",
+   "ratio": 1.0,
+   "expect": {
+    "groups": [
+     139,
+     139
+    ]
+   },
+   "sm": {
+    "powerAtN": 0.8023572962603971,
+    "powerAtNminus1": 0.7998367382887077
+   }
+  },
+  {
+   "id": "two_d0.2_power0.95",
+   "module": "size_two_means",
+   "input": {
+    "d": 0.2,
+    "power": 0.95
+   },
+   "alpha": 0.05,
+   "power": 0.95,
+   "tails": "two",
+   "ratio": 1.0,
+   "expect": {
+    "groups": [
+     651,
+     651
+    ]
+   },
+   "sm": {
+    "powerAtN": 0.9500865039771085,
+    "powerAtNminus1": 0.9498000969742647
+   }
+  },
+  {
+   "id": "two_d0.1_power0.8",
+   "module": "size_two_means",
+   "input": {
+    "d": 0.1
+   },
+   "alpha": 0.05,
+   "power": 0.8,
+   "tails": "two",
+   "ratio": 1.0,
+   "expect": {
+    "groups": [
+     1571,
+     1571
+    ]
+   },
+   "sm": {
+    "powerAtN": 0.8000666820510532,
+    "powerAtNminus1": 0.799816798362466
+   }
+  },
+  {
+   "id": "paired_dz0.3",
+   "module": "size_paired_means",
+   "input": {
+    "dz": 0.3
+   },
+   "alpha": 0.05,
+   "power": 0.8,
+   "tails": "two",
+   "ratio": 1.0,
+   "expect": {
+    "groups": [
+     90
+    ]
+   },
+   "sm": {
+    "powerAtN": 0.8037942968932215,
+    "powerAtNminus1": 0.7993273072519701
+   }
+  },
+  {
+   "id": "paired_dz0.5",
+   "module": "size_paired_means",
+   "input": {
+    "dz": 0.5
+   },
+   "alpha": 0.05,
+   "power": 0.8,
+   "tails": "two",
+   "ratio": 1.0,
+   "expect": {
+    "groups": [
+     34
+    ]
+   },
+   "sm": {
+    "powerAtN": 0.8077775012792737,
+    "powerAtNminus1": 0.795365841487504
+   }
+  },
+  {
+   "id": "paired_dz0.2_alpha0.01",
+   "module": "size_paired_means",
+   "input": {
+    "dz": 0.2,
+    "alpha": 0.01
+   },
+   "alpha": 0.01,
+   "power": 0.8,
+   "tails": "two",
+   "ratio": 1.0,
+   "expect": {
+    "groups": [
+     296
+    ]
+   },
+   "sm": {
+    "powerAtN": 0.8011486720629565,
+    "powerAtNminus1": 0.7995124640953083
+   }
+  },
+  {
+   "id": "one_mean_dz0.5_two",
+   "module": "size_one_mean",
+   "input": {
+    "dz": 0.5
+   },
+   "alpha": 0.05,
+   "power": 0.8,
+   "tails": "two",
+   "ratio": 1.0,
+   "expect": {
+    "groups": [
+     34
+    ]
+   },
+   "sm": {
+    "powerAtN": 0.8077775012792737,
+    "powerAtNminus1": 0.795365841487504
+   }
+  },
+  {
+   "id": "one_mean_dz0.5_one",
+   "module": "size_one_mean",
+   "input": {
+    "dz": 0.5,
+    "tails": "one"
+   },
+   "alpha": 0.05,
+   "power": 0.8,
+   "tails": "one",
+   "ratio": 1.0,
+   "expect": {
+    "groups": [
+     27
+    ]
+   },
+   "sm": {
+    "powerAtN": 0.811831551708168,
+    "powerAtNminus1": 0.7980537143957397
+   }
+  },
+  {
+   "id": "one_mean_dz0.8_p0.9",
+   "module": "size_one_mean",
+   "input": {
+    "dz": 0.8,
+    "power": 0.9
+   },
+   "alpha": 0.05,
+   "power": 0.9,
+   "tails": "two",
+   "ratio": 1.0,
+   "expect": {
+    "groups": [
+     19
+    ]
+   },
+   "sm": {
+    "powerAtN": 0.9092070366754809,
+    "powerAtNminus1": 0.8919738009214688
+   }
+  },
+  {
+   "id": "props_0.2_0.35",
+   "module": "size_two_proportions",
+   "input": {
+    "p1": 0.2,
+    "p2": 0.35
+   },
+   "alpha": 0.05,
+   "power": 0.8,
+   "tails": "two",
+   "ratio": 1.0,
+   "expect": {
+    "groups": [
+     137,
+     137
+    ]
+   },
+   "sm": {
+    "powerAtN": 0.8007151190377438,
+    "powerAtNminus1": 0.797838558572225
+   }
+  },
+  {
+   "id": "props_0.5_0.6",
+   "module": "size_two_proportions",
+   "input": {
+    "p1": 0.5,
+    "p2": 0.6
+   },
+   "alpha": 0.05,
+   "power": 0.8,
+   "tails": "two",
+   "ratio": 1.0,
+   "expect": {
+    "groups": [
+     388,
+     388
+    ]
+   },
+   "sm": {
+    "powerAtN": 0.8008414708058487,
+    "powerAtNminus1": 0.7998300279030461
+   }
+  },
+  {
+   "id": "props_0.2_0.35_ratio2",
+   "module": "size_two_proportions",
+   "input": {
+    "p1": 0.2,
+    "p2": 0.35,
+    "ratio": 2
+   },
+   "alpha": 0.05,
+   "power": 0.8,
+   "tails": "two",
+   "ratio": 2.0,
+   "expect": {
+    "groups": [
+     103,
+     206
+    ]
+   },
+   "sm": {
+    "powerAtN": 0.8016661507707659,
+    "powerAtNminus1": 0.797838558572225
+   }
+  },
+  {
+   "id": "props_0.1_0.3_power0.9",
+   "module": "size_two_proportions",
+   "input": {
+    "p1": 0.1,
+    "p2": 0.3,
+    "power": 0.9
+   },
+   "alpha": 0.05,
+   "power": 0.9,
+   "tails": "two",
+   "ratio": 1.0,
+   "expect": {
+    "groups": [
+     79,
+     79
+    ]
+   },
+   "sm": {
+    "powerAtN": 0.9000178672631236,
+    "powerAtNminus1": 0.8963584612582443
+   }
+  }
+ ]
+}

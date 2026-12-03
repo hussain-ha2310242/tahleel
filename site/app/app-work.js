@@ -4,6 +4,7 @@
   var TC = window.TC, TA = window.TA, TD = window.TD, TP = window.TP, TS = window.TS, ic = window.TI.ic, esc = TC.esc;
   var DOTS = '<span class="dots"><span></span><span></span><span></span></span>';
   var TABS = [['plan', 'Plan'], ['data', 'Data'], ['analysis', 'Analysis'], ['report', 'Report']];
+  var WHY_OFF = { analysis: 'Add responses in Data first', report: 'Run at least one analysis first' };
   var MARK = '#4b4740', GRID = '#ECEAE3', MUTE = '#6B6B70', INK = '#18181B', SURF = '#FFFFFF';
 
   function S() { return TA.state(); }
@@ -15,19 +16,22 @@
     if (k === 'analysis') return Object.keys(st.results || {}).length > 0;
     return !!(st.report && st.report.story);
   }
-  function enabled(st, k) { return k === 'plan' || k === 'data' || (k === 'analysis' && !!st.data) || (k === 'report' && !!st.data && st.tasks.length > 0); }
+  function enabled(st, k) { return (k === 'plan' && st.kind !== 'analyse') || k === 'data' || (k === 'analysis' && !!st.data) || (k === 'report' && !!st.data && st.tasks.length > 0); }
+  function dataFirst(st) { return st.kind === 'analyse'; }
 
   // ---------- Tabs (shown in the plan header) ----------
   TA.workTabs = function (st) {
-    return '<nav class="wtabs" aria-label="Stages">' + TABS.map(function (t, i) {
+    var list = TABS.filter(function (t) { return !(t[0] === 'plan' && dataFirst(st)); });
+    return '<nav class="wtabs" aria-label="Stages">' + list.map(function (t, i) {
       var on = (st.tab || 'plan') === t[0], ok = done(st, t[0]) && t[0] !== 'plan', en = enabled(st, t[0]);
-      return '<button type="button" class="wtab' + (on ? ' on' : '') + '" data-act="wtab" data-v="' + t[0] + '"' + (en ? '' : ' disabled') + (on ? ' aria-current="page"' : '') + '>' +
+      return '<button type="button" class="wtab' + (on ? ' on' : '') + '" data-act="wtab" data-v="' + t[0] + '"' + (en ? '' : ' disabled title="' + (WHY_OFF[t[0]] || '') + '"') + (on ? ' aria-current="page"' : '') + '>' +
         '<span class="wn">' + (ok ? ic('check') : (i + 1)) + '</span>' + t[1] + '</button>';
     }).join('') + '</nav>';
   };
 
   // ---------- Actions ----------
   function setData(st, data) {
+    st.dataGone = null;
     st.data = data; st.flags = TD.checks(data); st.excluded = {}; st.page = 0; st.upload = null;
     st.flags.forEach(function (f) { if (f.recommend === 'exclude') st.excluded[f.id] = true; });
     st.results = {}; st.report = null;
@@ -42,6 +46,13 @@
     var seen = {};
     dict.filter(function (c) { return c.kind === 'binary' && c.group && !seen[c.group] && (seen[c.group] = true); }).forEach(function (c) { add('Which options did respondents choose? (' + c.group + ')', 'multi_response', { question: c.group }); });
     var single = dict.filter(function (c) { return c.source === 'question' && c.kind === 'categorical'; })[0];
+    if (!dict.some(function (c) { return c.kind === 'scale'; })) {
+      // No scales (data first, or a plan without rating items): describe each answered question, up to ten.
+      dict.filter(function (c) { return c.source === 'question' && (c.kind === 'likert' || c.kind === 'categorical' || c.kind === 'numeric'); }).slice(0, 10).forEach(function (c) {
+        add(trunc(c.label, 70), 'describe', { column: c.id });
+      });
+      return out;
+    }
     if (single) add('How did respondents answer ' + single.id + '?', 'describe', { column: single.id });
     return out;
   }
@@ -71,14 +82,39 @@
     },
     upload: function (name, text) {
       var st = S(); if (!st) return;
-      var parsed = TD.parseCSV(text), dict = TD.dictionary(st);
-      if (!parsed.headers.length || !parsed.rows.length) { st.upload = { name: name, error: 'The file has no header row or no data rows.' }; return; }
+      var parsed = TD.parseCSV(text);
+      if (!parsed.headers.length || !parsed.rows.length) { st.upload = { name: name, error: 'The file has no header row or no data rows. Export the responses as a CSV with the questions in the first row.' }; return; }
       if (parsed.rows.length > 5000) parsed.rows = parsed.rows.slice(0, 5000);
+      if (dataFirst(st)) {
+        parsed = TD.expandMulti(parsed);
+        st.upload = { name: name, parsed: parsed, infer: TD.infer(parsed) };
+        return;
+      }
+      var dict = TD.dictionary(st);
       st.upload = { name: name, parsed: parsed, map: TD.matchColumns(parsed.headers, dict), dict: dict };
+    },
+    setKind: function (h, kind) {
+      var st = S(); if (!st || !st.upload || !st.upload.infer) return;
+      var e = st.upload.infer.filter(function (x) { return x.header === h; })[0]; if (!e) return;
+      if (!e.auto) e.auto = { kind: e.kind, levels: e.levels };
+      e.kind = kind;
+      if (kind === e.auto.kind) e.levels = e.auto.levels;
+      else if (kind === 'categorical') {
+        var i = st.upload.parsed.headers.indexOf(h), seen = {};
+        st.upload.parsed.rows.forEach(function (r) { var v = String(r[i] == null ? '' : r[i]).trim(); if (v) seen[v] = (seen[v] || 0) + 1; });
+        e.levels = Object.keys(seen).sort(function (a, b) { return seen[b] - seen[a]; }).slice(0, 40);
+      }
     },
     setMap: function (h, id) { var st = S(); if (st && st.upload && st.upload.map) st.upload.map[h] = id; },
     useUpload: function () {
       var st = S(); if (!st || !st.upload || !st.upload.parsed) return;
+      if (st.upload.infer) {
+        var built = TD.inferDictionary(st.upload.infer);
+        if (!built.dict.some(function (c) { return c.source === 'question'; })) { st.upload.error = 'Include at least one question column.'; return; }
+        st.upload.map = built.map; st.upload.dict = built.dict;
+        if (st.upload.goal) { st.objective = st.upload.goal; st.name = TA.helpers.nameFrom(st.upload.goal); }
+        else if (st.name === 'Survey results') st.name = TA.helpers.nameFrom(st.upload.name.replace(/\.csv$/i, '').replace(/[-_]+/g, ' '));
+      }
       var mapped = Object.keys(st.upload.map).filter(function (h) { return st.upload.map[h]; }).length;
       if (!mapped) { st.upload.error = 'Match at least one column first.'; return; }
       var d = TD.fromCSV(st.upload.parsed, st.upload.map, st.upload.dict);
@@ -87,6 +123,7 @@
       TA.historyPush('edit', 'Uploaded ' + st.data.file + ' (' + d.rows.length + ' rows)');
     },
     cancelUpload: function () { var st = S(); if (st) st.upload = null; },
+    setGoal: function (v) { var st = S(); if (st && st.upload) st.upload.goal = v; },
     exclude: function (id) { var st = S(); if (!st) return; st.excluded[id] = !st.excluded[id]; run(st); if (st.report) st.report = templateReport(st, st.report); },
     page: function (d) { var st = S(); if (!st || !st.data) return; var max = Math.floor((st.data.rows.length - 1) / 50); st.page = Math.max(0, Math.min(max, st.page + d)); },
     addTask: function (module) {
@@ -123,7 +160,7 @@
       var multi = st.data.columns.filter(function (c) { return c.group; }).map(function (c) { return c.group; }).filter(function (g, i, a) { return a.indexOf(g) === i; });
       TA.call('analysis_plan', 'analysis', { plan: planSummary(st), n: ctxOf(st).rows.length, columns: compactColumns(st), multi: multi, pool: TP.spec() }, function (r) {
         st.busy = '';
-        if (!r.ok) { st.workNote = 'Tahleel could not plan the analyses. ' + (r.error || '') + ' You can add analyses yourself.'; return; }
+        if (!r.ok) { st.workNote = TA.friendly(r.error) + ' Add analyses yourself with +.'; return; }
         var agent = r.data.tasks.map(function (t, i) { return { id: 'g' + Date.now().toString(36) + i, title: t.title, module: t.module, params: Object.assign({ test: 'auto' }, t.params), why: t.why, source: 'agent' }; });
         agent.forEach(function (t) { var m = TP.get(t.module); if (!m.params.some(function (p) { return p.key === 'test'; })) delete t.params.test; });
         st.tasks = st.tasks.filter(function (t) { return t.source !== 'agent'; }).concat(agent);
@@ -141,7 +178,7 @@
       TA.call('report', 'report', { objective: st.objective, synthetic: st.data.source === 'synthetic', n: ctx.rows.length, collected: st.data.rows.length, results: results }, function (r) {
         st.busy = '';
         var base = templateReport(st, st.report);
-        if (!r.ok) { base.note = 'Tahleel could not write the story, so the template text is shown. ' + (r.error || ''); st.report = base; return; }
+        if (!r.ok) { base.note = TA.friendly(r.error) + ' The template text is shown; every number in it is calculated.'; st.report = base; return; }
         base.summary = r.data.summary; base.limitations = r.data.limitations || base.limitations; base.story = true; base.note = '';
         r.data.findings.forEach(function (f) { base.stories[f.id] = f.story; });
         st.report = base;
@@ -177,10 +214,11 @@
     var sig = conf.filter(function (t) { var r = st.results[t.id]; return (r.pHolm != null ? r.pHolm : r.p) < 0.05; });
     var rep = prev ? Object.assign({}, prev, { stories: Object.assign({}, prev.stories) }) : { stories: {} };
     if (!prev || !prev.story) {
-      rep.summary = 'This report analyses ' + ctx.rows.length + ' responses' + (st.data.source === 'synthetic' ? ' of synthetic data' : '') + ' for the objective "' + st.objective + '". ' +
+      rep.summary = 'This report analyses ' + ctx.rows.length + ' responses' + (st.data.source === 'synthetic' ? ' of synthetic data' : '') + (st.objective ? ' for the objective "' + st.objective + '"' : '') + '. ' +
         (conf.length ? sig.length + ' of ' + conf.length + ' tests showed a clear result after Holm adjustment. ' : '') +
         sig.slice(0, 3).map(function (t) { return st.results[t.id].summary; }).join(' ');
       rep.limitations = (st.data.source === 'synthetic' ? 'The data are synthetic: they show how the analysis works, not what respondents think. ' : '') +
+        (dataFirst(st) ? 'The analyses were chosen after the data were collected, so treat the results as exploratory. ' : '') +
         'Answers are self-reported. ' + (/cross-sectional/i.test(planSummary(st).design) ? 'A cross-sectional design shows associations, not causes. ' : '') +
         (/convenience/i.test(planSummary(st).design) ? 'Convenience sampling limits generalisation. ' : '');
     }
@@ -189,7 +227,8 @@
   }
   function reportMarkdown(st) {
     var rep = st.report || templateReport(st), ctx = ctxOf(st), L = [];
-    L.push('# ' + st.name, '', '_' + st.objective + '_', '');
+    L.push('# ' + st.name, '');
+    if (st.objective) L.push('_' + st.objective + '_', '');
     if (st.data.source === 'synthetic') L.push('> Synthetic data (seed ' + st.data.seed + '). Results illustrate the method only.', '');
     L.push('## Summary', '', rep.summary || '', '');
     L.push('## Data and checks', '', dataText(st, ctx), '');
@@ -359,55 +398,64 @@
 
   function dataView(st) {
     var h = '<div class="work"><div class="wwrap">';
-    if (st.upload && st.upload.parsed) return h + mappingView(st) + '</div></div>';
+    if (st.upload && st.upload.parsed) return h + (st.upload.infer ? confirmView(st) : mappingView(st)) + '</div></div>';
     if (!st.data) {
-      h += '<div class="whead"><h2>Data</h2><p class="mute">Generate sample data for a demo, or upload your responses as a CSV.</p></div>' +
-        '<div class="srcgrid"><section class="src"><div class="srch">' + ic('spark') + '<b>Generate sample data</b></div>' +
-        '<p class="mute">Synthetic answers to this plan\'s questions, ' + sizeOf(st) + ' respondents, with a few planted effects and the usual problems (missing answers, speeders, duplicates). Not real data.</p>' +
-        '<button type="button" class="btn-dark" data-act="wgen">Generate</button></section>' +
-        '<section class="src"><div class="srch">' + ic('upload') + '<b>Upload a CSV</b></div>' +
-        '<p class="mute">One row per respondent. Tahleel matches the columns to the plan\'s questions; you confirm the matches.</p>' +
-        '<div class="row2"><label class="btn-line filebtn">Choose file<input type="file" accept=".csv,text/csv" data-role="w-file" hidden></label>' +
-        '<button type="button" class="text-btn" data-act="wdl" data-v="template">' + ic('download') + ' Template</button></div>' +
-        (st.upload && st.upload.error ? '<p class="err">' + esc(st.upload.error) + '</p>' : '') + '</section></div>';
+      var err = st.upload && st.upload.error ? '<p class="err">' + esc(st.upload.error) + '</p>' : '';
+      if (!err && st.dataGone) err = '<p class="note">Upload ' + esc(st.dataGone.file) + ' again to continue. Tahleel does not keep survey answers in the browser after the page closes; your analyses are kept.</p>';
+      var fileBtn = '<label class="btn-dark filebtn">' + ic('upload') + ' Choose a CSV file<input type="file" accept=".csv,text/csv" data-role="w-file" hidden></label>';
+      if (dataFirst(st)) {
+        h += '<div class="whead"><h2>Your responses</h2><p class="mute">Upload the responses exported from your form tool. Tahleel reads the file in your browser, works out what each column holds, and asks you to check it.</p></div>' +
+          '<div class="srcgrid two"><section class="src"><div class="srch">' + ic('upload') + '<b>Upload responses</b></div>' +
+          '<p class="mute">A CSV with one row per person and the questions in the first row. Google Forms, Microsoft Forms, Kobo and ODK exports all work.</p>' +
+          '<div class="row2">' + fileBtn + '</div>' + err + '</section>' +
+          '<section class="src"><div class="srch">' + ic('file') + '<b>No file yet?</b></div>' +
+          '<p class="mute">Try an example: 240 student responses about AI use, with the problems real exports have (missing answers, speeders, no consent).</p>' +
+          '<div class="row2"><button type="button" class="btn-line" data-act="wtest">Use the example file</button>' +
+          '<a class="text-btn" href="/app/samples/test-survey.csv" download>' + ic('download') + ' Download it</a></div></section></div>';
+        return h + '</div></div>';
+      }
+      h += '<div class="whead"><h2>Responses</h2><p class="mute">When your survey has closed, export the responses as a CSV and upload them here. Tahleel matches the columns to your questions; you confirm the matches.</p></div>' +
+        '<div class="srcgrid two"><section class="src"><div class="srch">' + ic('upload') + '<b>Upload responses</b></div>' +
+        '<p class="mute">One row per person, questions in the first row. Exports from Google Forms, Microsoft Forms, Kobo and ODK work.</p>' +
+        '<div class="row2">' + fileBtn + '<button type="button" class="text-btn" data-act="wdl" data-v="template">' + ic('download') + ' CSV template with your questions</button></div>' + err + '</section>' +
+        '<section class="src"><div class="srch">' + ic('eye') + '<b>Not collecting yet?</b></div>' +
+        '<p class="mute">Go back to the plan and use Export to get the form for Kobo, ODK or Google Forms. Come back here when responses are in.</p>' +
+        '<div class="row2"><button type="button" class="btn-line" data-act="wtab" data-v="plan">Back to the plan</button></div></section>' +
+        (TA.dev ? '<section class="src"><div class="srch">' + ic('spark') + '<b>Synthetic data (developer)</b></div><p class="mute">Answers generated from the plan, ' + sizeOf(st) + ' respondents. Not real data.</p><div class="row2"><button type="button" class="btn-line" data-act="wgen">Generate</button><button type="button" class="btn-line" data-act="wtest">Test CSV</button></div></section>' : '') +
+        '</div>';
       return h + '</div></div>';
     }
-    var d = st.data, act = TD.activeRows(d, st.excluded, st.flags).length;
-    h += '<div class="whead"><h2>Data</h2><div class="wact">' +
-      (d.source === 'synthetic' ? '<button type="button" class="btn-ghost" data-act="wgen" title="Generate again with a new seed">' + ic('refresh') + ' New sample</button>' : '<button type="button" class="btn-ghost" data-act="wgen" title="Replace the upload with synthetic data">' + ic('spark') + ' Use sample data</button>') +
-      '<label class="btn-ghost filebtn">' + ic('upload') + ' Upload CSV<input type="file" accept=".csv,text/csv" data-role="w-file" hidden></label>' +
-      '<button type="button" class="btn-ghost" data-act="wdl" data-v="csv">' + ic('download') + ' CSV</button>' +
-      '<button type="button" class="btn-ghost" data-act="wdl" data-v="dict">' + ic('download') + ' Dictionary</button></div></div>' +
-      (d.source === 'synthetic' ? '<div class="banner">' + ic('spark') + ' Synthetic data, seed ' + d.seed + '. It shows how the analysis works, not what respondents think.</div>' : '') +
-      '<div class="kpis"><div><span class="k">' + d.rows.length + '</span><span class="kl">responses</span></div><div><span class="k">' + act + '</span><span class="kl">analysed</span></div><div><span class="k">' + d.columns.filter(function (c) { return c.source !== 'derived' && c.source !== 'meta'; }).length + '</span><span class="kl">columns</span></div><div><span class="k">' + d.columns.filter(function (c) { return c.kind === 'scale'; }).length + '</span><span class="kl">scale scores</span></div></div>' +
-      '<section class="card"><div class="cardh"><b>Checks</b><span class="mute small">Flagged responses are never deleted. Choose which to leave out of the analysis.</span></div>' +
-      (st.flags.length ? st.flags.map(function (f) {
-        var on = !!st.excluded[f.id];
-        return '<div class="chk"><div class="chkt"><b>' + esc(f.label) + '</b><span class="cnt">' + f.rows.length + '</span>' + (f.recommend === 'exclude' ? '<span class="tag">Suggested: leave out</span>' : '<span class="tag">Review</span>') + '<p class="mute">' + esc(f.detail) + '</p></div>' +
-          '<label class="exc"><span>' + (on ? 'Left out' : 'Kept') + '</span><button type="button" class="switch' + (on ? ' on' : '') + '" data-act="wexc" data-v="' + f.id + '" role="switch" aria-checked="' + on + '" aria-label="Leave out: ' + esc(f.label) + '"><span></span></button></label></div>';
-      }).join('') : '<p class="mute">No problems found.</p>') + '</section>' +
-      tableView(st) +
-      '<div class="wnext"><button type="button" class="btn-dark" data-act="wtab" data-v="analysis">Continue to analysis ' + ic('arrowR') + '</button></div>';
-    return h + '</div></div>';
+    return dataStudio(st);
   }
 
-  function tableView(st) {
-    var d = st.data, cols = d.columns.filter(function (c) { return c.kind !== 'text'; }), start = st.page * 50, rows = d.rows.slice(start, start + 50);
-    var drop = {}; st.flags.forEach(function (f) { if (st.excluded[f.id]) f.rows.forEach(function (i) { drop[i] = f.label; }); });
-    var cell = function (c, v) { if (v == null || v === '') return '<td class="na">·</td>'; if (typeof v === 'number') return '<td class="n">' + (Math.round(v * 100) / 100) + '</td>'; return '<td>' + esc(String(v).length > 18 ? String(v).slice(0, 17) + '…' : v) + '</td>'; };
-    return '<section class="card"><div class="cardh"><b>Responses</b><span class="mute small">Rows ' + (start + 1) + '–' + (start + rows.length) + ' of ' + d.rows.length + '. Left-out rows are greyed.</span><span class="grow"></span>' +
-      '<button type="button" class="icon-btn sm" data-act="wpage" data-d="-1"' + (st.page === 0 ? ' disabled' : '') + ' aria-label="Previous rows">' + ic('chevronL') + '</button>' +
-      '<button type="button" class="icon-btn sm" data-act="wpage" data-d="1"' + (start + 50 >= d.rows.length ? ' disabled' : '') + ' aria-label="Next rows">' + ic('chevronR') + '</button></div>' +
-      '<div class="tscroll"><table class="dtab"><thead><tr>' + cols.map(function (c) { return '<th title="' + esc(c.label + ' · ' + c.kind) + '"><span>' + esc(c.id) + '</span><em>' + esc(c.kind) + '</em></th>'; }).join('') + '</tr></thead><tbody>' +
-      rows.map(function (r, i) { var ix = start + i; return '<tr' + (drop[ix] ? ' class="out" title="Left out: ' + esc(drop[ix]) + '"' : '') + '>' + cols.map(function (c) { return cell(c, r[c.id]); }).join('') + '</tr>'; }).join('') +
-      '</tbody></table></div></section>';
+  // Data first: each column with what Tahleel thinks it holds. The user corrects the type or leaves a column out.
+  var KIND_LABEL = { likert: 'Rating scale', categorical: 'Categories', numeric: 'Number', binary: 'Tick box (one option)', text: 'Free text', id: 'Respondent ID', duration: 'Time taken', ignore: 'Leave out' };
+  function confirmView(st) {
+    var u = st.upload, used = u.infer.filter(function (e) { return e.kind !== 'ignore'; }).length;
+    var qs = u.infer.filter(function (e) { return ['likert', 'categorical', 'numeric', 'binary'].indexOf(e.kind) > -1; }).length;
+    return '<div class="whead"><h2>Check the columns</h2><p class="mute">' + esc(u.name) + ': ' + u.parsed.rows.length + ' responses, ' + u.parsed.headers.length + ' columns' + (u.parsed.expanded ? ' (tick-box questions split into one column per option)' : '') + '. ' +
+      'Tahleel guessed what each column holds. Fix any wrong guess, then continue.</p></div>' +
+      '<section class="card"><div class="frow goal"><span class="flab">Your question</span><input class="ctl" data-role="w-goal" value="' + esc(u.goal || st.objective || '') + '" placeholder="What do you want to find out? For example: do students who use AI more trust it more?" aria-label="What do you want to find out"></div>' +
+      '<table class="maptab"><thead><tr><th>Column in your file</th><th>First answers</th><th>Holds</th></tr></thead><tbody>' +
+      u.infer.map(function (e) {
+        var i = e.index != null ? e.index : u.parsed.headers.indexOf(e.header);
+        var sample = u.parsed.rows.slice(0, 6).map(function (r) { return r[i]; }).filter(function (v) { return v !== '' && v != null; }).slice(0, 3).join(', ');
+        var kinds = ['likert', 'categorical', 'numeric', 'text', 'ignore'];
+        if (e.auto && kinds.indexOf(e.auto.kind) < 0) kinds.unshift(e.auto.kind);
+        if (kinds.indexOf(e.kind) < 0) kinds.unshift(e.kind);
+        if (!(e.levels && e.kind === 'likert') && !(e.auto && e.auto.kind === 'likert')) kinds = kinds.filter(function (k) { return k !== 'likert'; });
+        var lv = e.kind === 'likert' && e.levels ? '<div class="mute small">' + esc(e.levels.join(' · ')) + '</div>' : '';
+        return '<tr class="' + (e.kind === 'ignore' ? 'off' : '') + '"><td><b>' + esc(e.header) + '</b>' + (e.meta ? '<div class="mute small">Form information, left out</div>' : e.consent && e.kind === 'categorical' ? '<div class="mute small">Consent question: people who answered No are left out</div>' : '') + '</td><td class="mute">' + esc(String(sample).slice(0, 60)) + '</td>' +
+          '<td><select class="ctl" data-role="w-kind" data-h="' + esc(e.header) + '" aria-label="What this column holds">' + kinds.map(function (k) { return '<option value="' + k + '"' + (k === e.kind ? ' selected' : '') + '>' + KIND_LABEL[k] + '</option>'; }).join('') + '</select>' + lv + '</td></tr>';
+      }).join('') + '</tbody></table>' + (u.error ? '<p class="err">' + esc(u.error) + '</p>' : '') +
+      '<div class="wnext"><span class="mute small">' + used + ' columns used, ' + qs + ' answer columns.</span><span class="grow"></span><button type="button" class="btn-line" data-act="wcancel">Choose another file</button><button type="button" class="btn-dark" data-act="wuse">Use this data</button></div></section>';
   }
 
   function mappingView(st) {
     var u = st.upload, dict = u.dict.filter(function (c) { return c.source !== 'derived'; });
     var matched = Object.keys(u.map).filter(function (h) { return u.map[h]; }).length;
-    return '<div class="whead"><h2>Match columns</h2><p class="mute">' + esc(u.name) + ': ' + u.parsed.rows.length + ' rows, ' + u.parsed.headers.length + ' columns. ' + matched + ' matched to the plan.</p></div>' +
-      '<section class="card"><table class="maptab"><thead><tr><th>Column in your file</th><th>First values</th><th>Plan column</th></tr></thead><tbody>' +
+    return '<div class="whead"><h2>Match columns</h2><p class="mute">' + esc(u.name) + ': ' + u.parsed.rows.length + ' rows, ' + u.parsed.headers.length + ' columns. ' + matched + ' matched to your questions. Check each match; choose Ignore for columns you do not need.</p></div>' +
+      '<section class="card"><table class="maptab"><thead><tr><th>Column in your file</th><th>First values</th><th>Question in your plan</th></tr></thead><tbody>' +
       u.parsed.headers.map(function (hd, i) {
         var sample = u.parsed.rows.slice(0, 3).map(function (r) { return r[i]; }).filter(function (v) { return v !== '' && v != null; }).join(', ');
         return '<tr><td><b>' + esc(hd) + '</b></td><td class="mute">' + esc(sample.slice(0, 50)) + '</td><td><select class="ctl" data-role="w-map" data-h="' + esc(hd) + '"><option value="">Ignore</option>' +
@@ -454,34 +502,155 @@
       ((r.notes || []).length ? '<p class="small mute">' + esc(r.notes.join(' ')) + '</p>' : '') + '</div>';
   }
 
+
+  var KIND_ICON = { scale: 'layers', likert: 'sliders', numeric: 'hash', duration: 'clock', categorical: 'list', binary: 'check', multi: 'grid', text: 'type', id: 'file' };
+  function verdictOf(r) {
+    if (!r) return { k: 'wait', t: 'Not run' };
+    if (!r.ok) return { k: 'err', t: 'Error' };
+    if (r.pHolm != null) return r.pHolm < 0.05 ? { k: 'sig', t: 'Clear result' } : { k: 'ns', t: 'No clear result' };
+    return { k: 'desc', t: 'Descriptive' };
+  }
+  function selTask(st) {
+    var t = st.tasks.filter(function (x) { return x.id === st.selTask; })[0];
+    if (!t && st.tasks.length) { t = st.tasks[0]; st.selTask = t.id; }
+    return t;
+  }
+  function srcLabel(t) { return t.source === 'agent' ? 'Tahleel' : t.source === 'auto' ? 'Standard' : 'Added'; }
+
   function analysisView(st) {
     var ctx = ctxOf(st), pool = TP.list(), groups = {};
     pool.forEach(function (m) { (groups[m.group] = groups[m.group] || []).push(m); });
-    var picker = '<select class="ctl addsel" data-role="w-add" aria-label="Add an analysis"><option value="">Add an analysis…</option>' + Object.keys(groups).map(function (g) { return '<optgroup label="' + g + '">' + groups[g].map(function (m) { return '<option value="' + m.id + '">' + esc(m.label) + '</option>'; }).join('') + '</optgroup>'; }).join('') + '</select>';
     var busy = st.busy === 'analysis';
-    var h = '<div class="work"><div class="wwrap"><div class="whead"><h2>Analysis</h2><div class="wact">' +
-      '<button type="button" class="btn-dark" data-act="wplan"' + (busy ? ' disabled' : '') + '>' + (busy ? 'Planning ' + DOTS : ic('spark') + ' Plan with Tahleel') + '</button>' + picker + '</div></div>' +
-      '<p class="mute small">' + ctx.rows.length + ' responses analysed. Tahleel picks analyses from a tested pool of ' + pool.length + ' modules and never writes code. Each analysis checks its assumptions and chooses the test itself. Edits rerun at once.</p>' +
-      (st.workNote ? '<p class="note">' + esc(st.workNote) + '</p>' : '');
-    var fam = st.tasks.filter(function (t) { var r = st.results[t.id]; return r && r.ok && r.pHolm != null; }).length;
-    if (fam) h += '<p class="small mute">Holm correction applied across ' + fam + ' confirmatory tests.</p>';
-    h += st.tasks.map(function (t, i) {
-      var m = TP.get(t.module), modSel = '<select class="ctl modsel" data-role="w-module" data-tid="' + t.id + '" aria-label="Module">' + pool.map(function (x) { return '<option value="' + x.id + '"' + (x.id === t.module ? ' selected' : '') + '>' + esc(x.label) + '</option>'; }).join('') + '</select>';
-      var open = t.open != null ? t.open : t.source !== 'auto', r0 = st.results[t.id];
-      var tog = '<button type="button" class="icon-btn sm tog' + (open ? ' on' : '') + '" data-act="wopen" data-tid="' + t.id + '" aria-expanded="' + open + '" aria-label="' + (open ? 'Collapse' : 'Expand') + '">' + ic('chevronR') + '</button>';
-      if (!open) return '<section class="task tmini" id="task-' + t.id + '"><div class="taskh">' + tog + '<span class="qn">' + (i + 1) + '</span><b class="tmin">' + esc(t.title) + '</b><span class="src-' + t.source + '">' + (t.source === 'agent' ? 'Tahleel' : t.source === 'auto' ? 'Standard' : 'Added') + '</span></div>' +
-        '<p class="minisum">' + esc(r0 ? (r0.ok ? r0.summary : r0.error) : '') + '</p></section>';
-      return '<section class="task rise" id="task-' + t.id + '"><div class="taskh">' + tog + '<span class="qn">' + (i + 1) + '</span><input class="ttitle" data-role="w-title" data-tid="' + t.id + '" value="' + esc(t.title) + '" aria-label="Research question">' +
-        '<span class="src-' + t.source + '">' + (t.source === 'agent' ? 'Tahleel' : t.source === 'auto' ? 'Standard' : 'Added') + '</span>' +
-        '<button type="button" class="icon-btn sm" data-act="wmove" data-tid="' + t.id + '" data-d="-1" aria-label="Move up"' + (i === 0 ? ' disabled' : '') + '>' + ic('arrowUp') + '</button>' +
-        '<button type="button" class="icon-btn sm" data-act="wdel" data-tid="' + t.id + '" aria-label="Remove analysis" title="Remove">' + ic('trash') + '</button></div>' +
-        (t.why ? '<p class="why mute small">' + esc(t.why) + '</p>' : '') +
-        '<div class="params">' + modSel + m.params.map(function (pd) { return paramControl(st, t, pd); }).join('') + '</div>' +
-        resultView(st.results[t.id]) + '</section>';
+    var t = selTask(st), idx = t ? st.tasks.indexOf(t) : -1, r = t ? st.results[t.id] : null;
+    var fam = st.tasks.filter(function (x) { var rr = st.results[x.id]; return rr && rr.ok && rr.pHolm != null; }).length;
+    var clear = st.tasks.filter(function (x) { return verdictOf(st.results[x.id]).k === 'sig'; }).length;
+
+    // Left: analyses (like layers) and variables.
+    var order = ['agent', 'manual', 'auto'], byS = { agent: [], manual: [], auto: [] };
+    st.tasks.forEach(function (x, i) { (byS[x.source] || byS.manual).push([x, i]); });
+    var list = order.filter(function (k) { return byS[k].length; }).map(function (k) {
+      return '<div class="sgroup">' + (k === 'agent' ? 'Planned by Tahleel' : k === 'auto' ? 'Standard' : 'Added by you') + '<span>' + byS[k].length + '</span></div>' +
+        byS[k].map(function (p) {
+          var x = p[0], v = verdictOf(st.results[x.id]);
+          return '<button type="button" class="sitem' + (t && x.id === t.id ? ' on' : '') + '" data-act="wsel" data-tid="' + x.id + '" title="' + esc(x.title) + '">' +
+            '<i class="vd vd-' + v.k + '" title="' + v.t + '"></i><span class="sname">' + esc(x.title) + '</span><span class="snum">' + (p[1] + 1) + '</span></button>';
+        }).join('');
     }).join('');
-    if (!st.tasks.length) h += '<p class="mute">No analyses yet. Ask Tahleel to plan them, or add one from the pool.</p>';
-    h += '<div class="wnext"><button type="button" class="btn-dark" data-act="wtab" data-v="report"' + (st.tasks.length ? '' : ' disabled') + '>Continue to report ' + ic('arrowR') + '</button></div>';
-    return h + '</div></div>';
+    var picker = '<label class="saddsel" title="Add an analysis">' + ic('plus') + '<select data-role="w-add" aria-label="Add an analysis"><option value="">Add</option>' +
+      Object.keys(groups).map(function (g) { return '<optgroup label="' + g + '">' + groups[g].map(function (m) { return '<option value="' + m.id + '">' + esc(m.label) + '</option>'; }).join('') + '</optgroup>'; }).join('') + '</select></label>';
+    var vars = st.data.columns.filter(function (c) { return c.kind !== 'id' && c.kind !== 'text'; });
+    var left = '<aside class="spanel sleft"><div class="sphead"><b>Analyses</b><span class="grow"></span>' + picker + '</div>' +
+      '<div class="spscroll">' + (list || '<p class="sempty">No analyses yet.</p>') + '</div>' +
+      '<div class="spfoot"><button type="button" class="btn-dark sfull" data-act="wplan"' + (busy ? ' disabled' : '') + '>' + (busy ? 'Planning ' + DOTS : ic('spark') + ' Plan with Tahleel') + '</button></div>' +
+      '<details class="svars"><summary>' + ic('chevronR') + 'Variables <span>' + vars.length + '</span></summary><div class="spscroll short">' +
+      vars.map(function (c) { return '<div class="svar" title="' + esc(c.label) + '">' + ic(KIND_ICON[c.kind] || 'hash') + '<span class="sname">' + esc(c.kind === 'scale' ? c.construct + ' (scale)' : c.label) + '</span><em>' + esc(c.kind) + '</em></div>'; }).join('') + '</div></details></aside>';
+
+    // Centre: the selected analysis as the artboard.
+    var canvas;
+    if (!t) canvas = '<div class="sblank">' + ic('bars') + '<p>No analyses yet.</p><p class="mute small">Ask Tahleel to plan them from your objective, or add one from the pool with +.</p></div>';
+    else {
+      var v = verdictOf(r);
+      canvas = '<div class="cvbar"><button type="button" class="icon-btn sm" data-act="wstep" data-d="-1"' + (idx <= 0 ? ' disabled' : '') + ' title="Previous (↑)" aria-label="Previous analysis">' + ic('chevronL') + '</button>' +
+        '<span class="cvpos">' + (idx + 1) + ' / ' + st.tasks.length + '</span>' +
+        '<button type="button" class="icon-btn sm" data-act="wstep" data-d="1"' + (idx >= st.tasks.length - 1 ? ' disabled' : '') + ' title="Next (↓)" aria-label="Next analysis">' + ic('chevronR') + '</button>' +
+        '<span class="cvcrumb">' + esc(srcLabel(t)) + ' · ' + esc(TP.get(t.module).label) + '</span><span class="grow"></span>' +
+        '<span class="vpill vp-' + v.k + '">' + v.t + '</span></div>' +
+        '<div class="cvscroll"><article class="artboard rise">' +
+        '<input class="abtitle" data-role="w-title" data-tid="' + t.id + '" value="' + esc(t.title) + '" aria-label="Research question">' +
+        (t.why ? '<p class="abwhy">' + esc(t.why) + '</p>' : '') + resultView(r) + '</article></div>';
+    }
+
+    // Right: inspector for the selected analysis.
+    var right = '';
+    if (t) {
+      var m = TP.get(t.module);
+      var effect = r && r.ok && r.effect ? TP.f2(r.effect.value) + (r.effect.size ? ' · ' + r.effect.size : '') : '–';
+      right = '<aside class="spanel sright"><div class="sphead"><b>Details</b></div><div class="spscroll">' +
+        '<div class="isec"><div class="ilab">Method</div><select class="ctl" data-role="w-module" data-tid="' + t.id + '" aria-label="Module">' + pool.map(function (x) { return '<option value="' + x.id + '"' + (x.id === t.module ? ' selected' : '') + '>' + esc(x.label) + '</option>'; }).join('') + '</select></div>' +
+        '<div class="isec"><div class="ilab">Inputs</div><div class="iparams">' + m.params.map(function (pd) { return paramControl(st, t, pd); }).join('') + '</div></div>' +
+        (r && r.ok ? '<div class="isec"><div class="ilab">Result</div><dl class="idl">' +
+          (r.test ? '<dt>Test</dt><dd>' + esc(r.test.name) + '</dd>' : '') +
+          (r.p != null ? '<dt>p</dt><dd>' + TP.fp(r.p) + '</dd>' : '') +
+          (r.pHolm != null ? '<dt>Holm p</dt><dd>' + TP.fp(r.pHolm) + '</dd>' : '') +
+          (r.effect ? '<dt>Effect</dt><dd>' + esc(effect) + '</dd>' : '') +
+          ((r.checks || []).length ? '<dt>Checks</dt><dd>' + r.checks.filter(function (c) { return c.verdict === 'pass'; }).length + ' of ' + r.checks.length + ' pass</dd>' : '') +
+          '<dt>n</dt><dd>' + (r.n != null ? r.n : ctx.rows.length) + '</dd></dl></div>' : '') +
+        '<div class="isec"><div class="ilab">Arrange</div><div class="irow">' +
+        '<button type="button" class="btn-ghost sm" data-act="wmove" data-tid="' + t.id + '" data-d="-1"' + (idx === 0 ? ' disabled' : '') + '>' + ic('arrowUp') + ' Up</button>' +
+        '<button type="button" class="btn-ghost sm" data-act="wmove" data-tid="' + t.id + '" data-d="1"' + (idx === st.tasks.length - 1 ? ' disabled' : '') + '>Down</button>' +
+        '<span class="grow"></span><button type="button" class="btn-ghost sm danger" data-act="wdel" data-tid="' + t.id + '">' + ic('trash') + ' Remove</button></div></div>' +
+        '</div></aside>';
+    } else right = '<aside class="spanel sright"><div class="sphead"><b>Details</b></div><p class="sempty">Select an analysis to edit its method and inputs.</p></aside>';
+
+    var status = '<footer class="sstatus"><span>' + ic('users') + ctx.rows.length + ' responses</span><span>' + st.tasks.length + ' analyses</span><span>' + clear + ' clear results</span>' +
+      (fam ? '<span>Holm across ' + fam + ' tests</span>' : '') + (st.workNote ? '<span class="snote">' + esc(st.workNote) + '</span>' : '') +
+      '<span class="grow"></span><span>' + ic('lock') + 'Computed in your browser · ' + pool.length + ' tested modules</span>' +
+      '<button type="button" class="btn-dark sm" data-act="wtab" data-v="report"' + (st.tasks.length ? '' : ' disabled') + '>Report ' + ic('arrowR') + '</button></footer>';
+    return '<div class="studio"><div class="sgrid">' + left + '<main class="scanvas">' + canvas + '</main>' + right + '</div>' + status + '</div>';
+  }
+
+  // ---------- Data studio: variables | grid | inspector ----------
+  function colStats(st, c) {
+    var vals = st.data.rows.map(function (r) { return r[c.id]; }), miss = vals.filter(function (v) { return v == null || v === ''; }).length, ok = vals.filter(function (v) { return !(v == null || v === ''); });
+    var nums = ok.filter(function (v) { return typeof v === 'number'; });
+    if (nums.length && nums.length === ok.length && !(c.levels && c.levels.length && c.kind !== 'likert')) {
+      var mean = nums.reduce(function (a, b) { return a + b; }, 0) / nums.length;
+      var sd = Math.sqrt(nums.reduce(function (a, b) { return a + (b - mean) * (b - mean); }, 0) / Math.max(1, nums.length - 1));
+      var lo = Math.min.apply(null, nums), hi = Math.max.apply(null, nums), bins = [], k = 12, w = (hi - lo) / k || 1;
+      for (var i = 0; i < k; i++) bins.push(0);
+      nums.forEach(function (v) { bins[Math.min(k - 1, Math.floor((v - lo) / w))]++; });
+      return { n: ok.length, miss: miss, num: true, mean: mean, sd: sd, lo: lo, hi: hi, bins: bins };
+    }
+    var cnt = {}; ok.forEach(function (v) { var lv = c.levels && typeof v === 'number' ? c.levels[c.kind === 'binary' ? v : v - 1] : null, key = lv != null ? lv : String(v); cnt[key] = (cnt[key] || 0) + 1; });
+    var top = Object.keys(cnt).map(function (k2) { return [k2, cnt[k2]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 8);
+    return { n: ok.length, miss: miss, num: false, top: top };
+  }
+  function colInspector(st, c) {
+    if (!c) return '<p class="sempty">Click a column header or a variable to see its summary.</p>';
+    var s = colStats(st, c), max;
+    var body = '<div class="isec"><div class="ilab">Variable</div><div class="ivname">' + esc(c.id) + '</div><p class="small">' + esc(c.label) + '</p>' +
+      '<dl class="idl"><dt>Kind</dt><dd>' + esc(c.kind) + '</dd><dt>Answered</dt><dd>' + s.n + '</dd><dt>Missing</dt><dd>' + s.miss + (s.miss ? ' (' + Math.round(100 * s.miss / (s.n + s.miss)) + '%)' : '') + '</dd>' +
+      (s.num ? '<dt>Mean</dt><dd>' + s.mean.toFixed(2) + '</dd><dt>SD</dt><dd>' + s.sd.toFixed(2) + '</dd><dt>Range</dt><dd>' + (Math.round(s.lo * 100) / 100) + ' – ' + (Math.round(s.hi * 100) / 100) + '</dd>' : '') + '</dl></div>';
+    if (s.num) { max = Math.max.apply(null, s.bins) || 1; body += '<div class="isec"><div class="ilab">Distribution</div><div class="hist">' + s.bins.map(function (b) { return '<i style="height:' + Math.max(2, Math.round(56 * b / max)) + 'px" title="' + b + '"></i>'; }).join('') + '</div></div>'; }
+    else if (s.top.length) { max = s.top[0][1]; body += '<div class="isec"><div class="ilab">Answers</div>' + s.top.map(function (x) { return '<div class="hbar"><span title="' + esc(x[0]) + '">' + esc(trunc(x[0], 26)) + '</span><i><b style="width:' + Math.round(100 * x[1] / max) + '%"></b></i><em>' + x[1] + '</em></div>'; }).join('') + '</div>'; }
+    return body;
+  }
+  function dataStudio(st) {
+    var d = st.data, act = TD.activeRows(d, st.excluded, st.flags).length;
+    var cols = d.columns.filter(function (c) { return c.kind !== 'text'; });
+    var sel = cols.filter(function (c) { return c.id === st.selCol; })[0];
+    var start = st.page * 50, rows = d.rows.slice(start, start + 50);
+    var drop = {}; st.flags.forEach(function (f) { if (st.excluded[f.id]) f.rows.forEach(function (i) { drop[i] = f.label; }); });
+    var cell = function (c, v) { var on = sel && c.id === sel.id ? ' selc' : ''; if (v == null || v === '') return '<td class="na' + on + '">·</td>'; if (typeof v === 'number') return '<td class="n' + on + '">' + (Math.round(v * 100) / 100) + '</td>'; return '<td' + (on ? ' class="selc"' : '') + '>' + esc(String(v).length > 18 ? String(v).slice(0, 17) + '…' : v) + '</td>'; };
+
+    var toolbar = '<div class="cvbar">' + (d.source === 'synthetic' ? '<span class="vpill vp-desc">' + ic('spark') + ' Synthetic · seed ' + d.seed + '</span>' : '<span class="vpill vp-desc">' + ic('upload') + ' Uploaded</span>') +
+      '<span class="cvcrumb">Rows ' + (start + 1) + '–' + (start + rows.length) + ' of ' + d.rows.length + '</span>' +
+      '<button type="button" class="icon-btn sm" data-act="wpage" data-d="-1"' + (st.page === 0 ? ' disabled' : '') + ' aria-label="Previous rows">' + ic('chevronL') + '</button>' +
+      '<button type="button" class="icon-btn sm" data-act="wpage" data-d="1"' + (start + 50 >= d.rows.length ? ' disabled' : '') + ' aria-label="Next rows">' + ic('chevronR') + '</button>' +
+      '<span class="grow"></span>' +
+      (TA.dev && !dataFirst(st) ? '<button type="button" class="btn-ghost sm" data-act="wgen" title="Synthetic data (developer)">' + ic('spark') + ' Synthetic</button>' : '') +
+      '<label class="btn-ghost sm filebtn" title="Replace the data with another file">' + ic('upload') + ' Replace file<input type="file" accept=".csv,text/csv" data-role="w-file" hidden></label>' +
+      '<button type="button" class="btn-ghost sm" data-act="wdl" data-v="csv" title="Download the data with a column saying which rows were left out and why">' + ic('download') + ' Data</button>' +
+      '<button type="button" class="btn-ghost sm" data-act="wdl" data-v="dict" title="Download the list of variables (codebook)">' + ic('download') + ' Codebook</button></div>';
+    var grid = '<div class="gridwrap"><table class="sgridt"><thead><tr><th class="rn">#</th>' + cols.map(function (c) {
+      return '<th class="' + (sel && c.id === sel.id ? 'selc' : '') + '"><button type="button" data-act="wselcol" data-v="' + c.id + '" title="' + esc(c.label) + '">' + ic(KIND_ICON[c.kind] || 'hash') + '<span>' + esc(c.id) + '</span></button></th>';
+    }).join('') + '</tr></thead><tbody>' + rows.map(function (r, i) {
+      var ix = start + i;
+      return '<tr' + (drop[ix] ? ' class="out" title="Left out: ' + esc(drop[ix]) + '"' : '') + '><td class="rn">' + (ix + 1) + '</td>' + cols.map(function (c) { return cell(c, r[c.id]); }).join('') + '</tr>';
+    }).join('') + '</tbody></table></div>';
+
+    var left = '<aside class="spanel sleft"><div class="sphead"><b>Variables</b><span class="grow"></span><span class="mute small">' + cols.length + '</span></div><div class="spscroll">' +
+      cols.map(function (c) { return '<button type="button" class="sitem' + (sel && c.id === sel.id ? ' on' : '') + '" data-act="wselcol" data-v="' + c.id + '" title="' + esc(c.label) + '">' + ic(KIND_ICON[c.kind] || 'hash') + '<span class="sname">' + esc(c.kind === 'scale' ? c.construct + ' (scale)' : c.label) + '</span><em>' + esc(c.kind) + '</em></button>'; }).join('') + '</div></aside>';
+    var checks = '<div class="isec"><div class="ilab">Checks <span class="mute">· never deleted, only left out</span></div>' + (st.flags.length ? st.flags.map(function (f) {
+      var on = !!st.excluded[f.id];
+      return '<div class="ichk"><div><b>' + esc(f.label) + '</b> <span class="cnt">' + f.rows.length + '</span><p class="mute small">' + esc(f.detail) + '</p></div>' +
+        '<button type="button" class="switch' + (on ? ' on' : '') + '" data-act="wexc" data-v="' + f.id + '" role="switch" aria-checked="' + on + '" aria-label="Leave out: ' + esc(f.label) + '" title="' + (on ? 'Left out' : 'Kept') + '"><span></span></button></div>';
+    }).join('') : '<p class="mute small">No problems found.</p>') + '</div>';
+    var right = '<aside class="spanel sright"><div class="sphead"><b>Details</b></div><div class="spscroll">' + colInspector(st, sel) + checks + '</div></aside>';
+    var status = '<footer class="sstatus"><span>' + ic('users') + d.rows.length + ' responses</span><span>' + act + ' analysed</span><span>' + d.columns.filter(function (c) { return c.source !== 'derived' && c.source !== 'meta'; }).length + ' columns</span><span>' + d.columns.filter(function (c) { return c.kind === 'scale'; }).length + ' scale scores</span>' +
+      (d.source === 'synthetic' ? '<span class="snote">Synthetic data shows how the analysis works, not what respondents think.</span>' : '') +
+      '<span class="grow"></span><button type="button" class="btn-dark sm" data-act="wtab" data-v="analysis">Analysis ' + ic('arrowR') + '</button></footer>';
+    return '<div class="studio"><div class="sgrid">' + left + '<main class="scanvas">' + toolbar + grid + '</main>' + right + '</div>' + status + '</div>';
   }
 
   function reportView(st) {
@@ -527,19 +696,42 @@
       case 'wopen': W.toggle(d.tid); return true;
       case 'wwrite': W.write(); return true;
       case 'wdl': W.download(d.v); return false;
+      case 'wtest': {
+        var st1 = S();
+        fetch('/app/samples/test-survey.csv').then(function (r) { if (!r.ok) throw new Error(); return r.text(); })
+          .then(function (txt) { if (S() === st1) { W.upload('test-survey.csv', txt); TA.render(); } })
+          .catch(function () { st1.upload = { name: 'test-survey.csv', error: 'The test survey file could not be loaded.' }; TA.render(); });
+        return false;
+      }
+      case 'wsel': S().selTask = d.tid; return true;
+      case 'wselcol': S().selCol = S().selCol === d.v ? null : d.v; return true;
+      case 'wstep': { var st0 = S(), ids = st0.tasks.map(function (x) { return x.id; }), at = ids.indexOf(st0.selTask); if (at < 0) at = 0; var nx = ids[Math.max(0, Math.min(ids.length - 1, at + Number(d.d)))]; if (nx) st0.selTask = nx; return true; }
     }
     return false;
   };
   // Returns true when the change needs a re-render.
+  // Arrow keys move between analyses, like layers in an editor (not while typing).
+  document.addEventListener('keydown', function (e) {
+    var st = S(), tg = e.target;
+    if (!st || st.tab !== 'analysis' || !st.tasks || !st.tasks.length) return;
+    if (tg && (/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName) || tg.isContentEditable)) return;
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'j' && e.key !== 'k') return;
+    e.preventDefault();
+    TA.workClick('wstep', { d: e.key === 'ArrowDown' || e.key === 'j' ? 1 : -1 });
+    TA.render();
+    var on = document.querySelector('.sitem.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest' });
+  });
   TA.workInput = function (type, t) {
     var d = t.dataset, W = TA.work;
     if (d.role === 'w-title') { W.setTitle(d.tid, t.value); return false; }
     if (d.role === 'w-report') { W.setReport(d.field, d.tid, t.value); return false; }
+    if (d.role === 'w-goal') { W.setGoal(t.value); return false; }
     if (type !== 'change') return false;
     if (d.role === 'w-param') { W.setParam(d.tid, d.key, t.type === 'number' ? (t.value === '' ? '' : Number(t.value)) : t.value); return true; }
     if (d.role === 'w-module') { W.setModule(d.tid, t.value); return true; }
-    if (d.role === 'w-add') { if (t.value) W.addTask(t.value); return true; }
+    if (d.role === 'w-add') { if (t.value) { W.addTask(t.value); var sa = S(); if (sa.tasks.length) sa.selTask = sa.tasks[sa.tasks.length - 1].id; } return true; }
     if (d.role === 'w-map') { W.setMap(d.h, t.value); return true; }
+    if (d.role === 'w-kind') { W.setKind(d.h, t.value); return true; }
     if (d.role === 'w-file') {
       var f = t.files && t.files[0]; if (!f) return false;
       if (f.size > 20 * 1024 * 1024) { S().upload = { name: f.name, error: 'The file is larger than 20 MB.' }; return true; }
